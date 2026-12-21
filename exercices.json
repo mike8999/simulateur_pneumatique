@@ -1130,6 +1130,2965 @@
      "ex": "À chaque retour en a0, la condition « marche ET a0 » redevient vraie : un nouveau cycle démarre."
     }
    ]
+  },
+  {
+   "id": "pu-1",
+   "niveau": "Banc électropneumatique",
+   "titre": "Banc — 1. Vérin simple effet 1A",
+   "consigne": "Partie pneumatique câblée (vérin 1A, distributeur 3/2 monostable 1V, bobine 1YV14).\nCâblez le schéma électrique : tant que le bouton Dcy est appuyé, la tige de 1A sort ; au relâchement, elle rentre.",
+   "palette": [],
+   "solution": {
+    "comps": [
+     {
+      "id": "c1",
+      "type": "cyl1",
+      "x": 102,
+      "y": 0,
+      "p": {
+       "name": "1A",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c2",
+      "type": "rd",
+      "x": 102,
+      "y": 120,
+      "p": {
+       "reg": 60,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c3",
+      "type": "v",
+      "x": 20,
+      "y": 240,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "bob",
+        "n": "1YV14"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c4",
+      "type": "src",
+      "x": 92,
+      "y": 360,
+      "p": {
+       "bar": 3
+      },
+      "lock": true
+     }
+    ],
+    "tubes": [
+     {
+      "a": "c1:A",
+      "b": "c2:2",
+      "lock": true
+     },
+     {
+      "a": "c2:1",
+      "b": "c3:2",
+      "lock": true
+     },
+     {
+      "a": "c3:1",
+      "b": "c4:1",
+      "lock": true
+     }
+    ],
+    "rungs": [
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "S",
+         "n": "Dcy",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "1YV14"
+      }
+     }
+    ],
+    "nid": 5
+   },
+   "tests": [
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "1A": 0
+     }
+    },
+    {
+     "a": "hold",
+     "n": "Dcy",
+     "w": 4,
+     "exp": {
+      "1A": 1
+     },
+     "hint": "Dcy (contact à fermeture) doit alimenter la bobine 1YV14."
+    },
+    {
+     "a": "",
+     "w": 4,
+     "exp": {
+      "1A": 0
+     },
+     "hint": "Au relâchement, 1YV14 n’est plus alimentée et le ressort ramène 1V."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Pourquoi le distributeur 1V est-il monostable ?",
+     "ch": [
+      "Il possède un ressort de rappel : sans courant il revient au repos",
+      "Il a deux bobines",
+      "Il garde sa position sans courant",
+      "Il ne fonctionne qu’à 3 bar"
+     ],
+     "ok": 0,
+     "ex": "Une seule position stable, imposée par le ressort."
+    }
+   ]
+  },
+  {
+   "id": "pu-2",
+   "niveau": "Banc électropneumatique",
+   "titre": "Banc — 2. Vérin double effet 2A, deux boutons",
+   "consigne": "Le distributeur 2V est bistable (bobines 2YV14 et 2YV12).\nCâblez : une impulsion sur S1 fait sortir 2A, une impulsion sur S2 la fait rentrer.",
+   "palette": [],
+   "solution": {
+    "comps": [
+     {
+      "id": "c1",
+      "type": "cyl2",
+      "x": 72,
+      "y": 0,
+      "p": {
+       "name": "2A",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c2",
+      "type": "rd",
+      "x": 72,
+      "y": 120,
+      "p": {
+       "reg": 60,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c3",
+      "type": "rd",
+      "x": 192,
+      "y": 120,
+      "p": {
+       "reg": 60,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c4",
+      "type": "v",
+      "x": 0,
+      "y": 240,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "bob",
+        "n": "2YV14"
+       },
+       "R": {
+        "t": "bob",
+        "n": "2YV12"
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c5",
+      "type": "src",
+      "x": 82,
+      "y": 360,
+      "p": {
+       "bar": 3
+      },
+      "lock": true
+     }
+    ],
+    "tubes": [
+     {
+      "a": "c1:A",
+      "b": "c2:2",
+      "lock": true
+     },
+     {
+      "a": "c1:B",
+      "b": "c3:2",
+      "lock": true
+     },
+     {
+      "a": "c2:1",
+      "b": "c4:4",
+      "lock": true
+     },
+     {
+      "a": "c3:1",
+      "b": "c4:2",
+      "lock": true
+     },
+     {
+      "a": "c4:1",
+      "b": "c5:1",
+      "lock": true
+     }
+    ],
+    "rungs": [
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "S",
+         "n": "S1",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "2YV14"
+      }
+     },
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "S",
+         "n": "S2",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "2YV12"
+      }
+     }
+    ],
+    "nid": 6
+   },
+   "tests": [
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "2A": 0
+     }
+    },
+    {
+     "a": "pulse",
+     "n": "S1",
+     "w": 4,
+     "exp": {
+      "2A": 1
+     },
+     "hint": "S1 doit alimenter 2YV14 (pilotage côté 14 : sortie de tige)."
+    },
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "2A": 1
+     },
+     "hint": "Le distributeur bistable doit garder sa position après le relâchement."
+    },
+    {
+     "a": "pulse",
+     "n": "S2",
+     "w": 4,
+     "exp": {
+      "2A": 0
+     },
+     "hint": "S2 doit alimenter 2YV12."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Le distributeur 5/2 à deux bobines est bistable. Que se passe-t-il si aucune bobine n’est alimentée ?",
+     "ch": [
+      "Il garde sa dernière position",
+      "Il revient au repos",
+      "Il met le vérin à l’échappement",
+      "Le vérin s’arrête à mi-course"
+     ],
+     "ok": 0,
+     "ex": "Bistable = deux positions stables : c’est une mémoire. Une impulsion suffit."
+    }
+   ]
+  },
+  {
+   "id": "pu-3",
+   "niveau": "Banc électropneumatique",
+   "titre": "Banc — 3. Aller-retour avec ILS 2S0 / 2S1",
+   "consigne": "Les détecteurs magnétiques ILS 2S0 (tige rentrée) et 2S1 (tige sortie) suivent le vérin 2A.\nCâblez : une impulsion sur Dcy, tige rentrée, provoque un aller-retour complet de 2A, puis le vérin s’arrête.",
+   "palette": [],
+   "solution": {
+    "comps": [
+     {
+      "id": "c1",
+      "type": "cyl2",
+      "x": 72,
+      "y": 0,
+      "p": {
+       "name": "2A",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c2",
+      "type": "rd",
+      "x": 72,
+      "y": 120,
+      "p": {
+       "reg": 60,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c3",
+      "type": "rd",
+      "x": 192,
+      "y": 120,
+      "p": {
+       "reg": 60,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c4",
+      "type": "v",
+      "x": 0,
+      "y": 240,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "bob",
+        "n": "2YV14"
+       },
+       "R": {
+        "t": "bob",
+        "n": "2YV12"
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c5",
+      "type": "src",
+      "x": 82,
+      "y": 360,
+      "p": {
+       "bar": 3
+      },
+      "lock": true
+     }
+    ],
+    "tubes": [
+     {
+      "a": "c1:A",
+      "b": "c2:2",
+      "lock": true
+     },
+     {
+      "a": "c1:B",
+      "b": "c3:2",
+      "lock": true
+     },
+     {
+      "a": "c2:1",
+      "b": "c4:4",
+      "lock": true
+     },
+     {
+      "a": "c3:1",
+      "b": "c4:2",
+      "lock": true
+     },
+     {
+      "a": "c4:1",
+      "b": "c5:1",
+      "lock": true
+     }
+    ],
+    "rungs": [
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "S",
+         "n": "Dcy",
+         "nf": false
+        },
+        "p": null
+       },
+       {
+        "c": {
+         "t": "cap",
+         "n": "2S0",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "2YV14"
+      }
+     },
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "cap",
+         "n": "2S1",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "2YV12"
+      }
+     }
+    ],
+    "nid": 6
+   },
+   "tests": [
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "2A": 0
+     },
+     "zero": [
+      "2A"
+     ]
+    },
+    {
+     "a": "pulse",
+     "n": "Dcy",
+     "w": 6,
+     "cnt": {
+      "2A": 1
+     },
+     "exp": {
+      "2A": 0
+     },
+     "hint": "Ligne 1 : Dcy ET 2S0 → 2YV14. Ligne 2 : 2S1 → 2YV12."
+    },
+    {
+     "a": "",
+     "w": 3,
+     "exp": {
+      "2A": 0
+     },
+     "zero": [
+      "2A"
+     ],
+     "hint": "Un seul aller-retour par impulsion."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Comment fonctionne un détecteur ILS ?",
+     "ch": [
+      "Un contact se ferme sous l’effet de l’aimant du piston",
+      "Il détecte la pression de la chambre",
+      "Un galet est poussé par la tige",
+      "Il mesure la vitesse de la tige"
+     ],
+     "ok": 0,
+     "ex": "ILS = interrupteur à lame souple, actionné par l’aimant intégré au piston."
+    },
+    {
+     "q": "Le distributeur 5/2 à deux bobines est bistable. Que se passe-t-il si aucune bobine n’est alimentée ?",
+     "ch": [
+      "Il garde sa dernière position",
+      "Il revient au repos",
+      "Il met le vérin à l’échappement",
+      "Le vérin s’arrête à mi-course"
+     ],
+     "ok": 0,
+     "ex": "Bistable = deux positions stables : c’est une mémoire. Une impulsion suffit."
+    }
+   ]
+  },
+  {
+   "id": "pu-4",
+   "niveau": "Banc électropneumatique",
+   "titre": "Banc — 4. Aller-retour avec détecteurs à chute de pression",
+   "consigne": "Le vérin 3A n’a pas de capteur de position : un détecteur à chute de pression placé sur chaque ligne signale la fin de course quand la chambre qui se vide arrive à 0 bar. Les pressostats donnent les contacts 3S0 et 3S1.\nCâblez : une impulsion sur Dcy, tige rentrée (3S0), provoque un aller-retour complet de 3A.",
+   "palette": [],
+   "solution": {
+    "comps": [
+     {
+      "id": "c1",
+      "type": "cyl2",
+      "x": 72,
+      "y": 60,
+      "p": {
+       "name": "3A",
+       "t": 1,
+       "s0": "",
+       "s1": ""
+      },
+      "lock": true
+     },
+     {
+      "id": "c2",
+      "type": "rd",
+      "x": 72,
+      "y": 180,
+      "p": {
+       "reg": 60,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c3",
+      "type": "rd",
+      "x": 192,
+      "y": 180,
+      "p": {
+       "reg": 60,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c4",
+      "type": "v",
+      "x": 0,
+      "y": 300,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "bob",
+        "n": "3YV14"
+       },
+       "R": {
+        "t": "bob",
+        "n": "3YV12"
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c5",
+      "type": "src",
+      "x": 82,
+      "y": 420,
+      "p": {
+       "bar": 3
+      },
+      "lock": true
+     },
+     {
+      "id": "c6",
+      "type": "dcp",
+      "x": -20,
+      "y": 120,
+      "p": {},
+      "lock": true
+     },
+     {
+      "id": "c7",
+      "type": "pres",
+      "x": -20,
+      "y": 20,
+      "p": {
+       "n": "3S0"
+      },
+      "lock": true
+     },
+     {
+      "id": "c8",
+      "type": "dcp",
+      "x": 250,
+      "y": 120,
+      "p": {},
+      "lock": true
+     },
+     {
+      "id": "c9",
+      "type": "pres",
+      "x": 250,
+      "y": 20,
+      "p": {
+       "n": "3S1"
+      },
+      "lock": true
+     }
+    ],
+    "tubes": [
+     {
+      "a": "c1:A",
+      "b": "c2:2",
+      "lock": true
+     },
+     {
+      "a": "c1:B",
+      "b": "c3:2",
+      "lock": true
+     },
+     {
+      "a": "c2:1",
+      "b": "c4:4",
+      "lock": true
+     },
+     {
+      "a": "c3:1",
+      "b": "c4:2",
+      "lock": true
+     },
+     {
+      "a": "c4:1",
+      "b": "c5:1",
+      "lock": true
+     },
+     {
+      "a": "c1:A",
+      "b": "c6:X",
+      "lock": true
+     },
+     {
+      "a": "c6:A",
+      "b": "c7:X",
+      "lock": true
+     },
+     {
+      "a": "c1:B",
+      "b": "c8:X",
+      "lock": true
+     },
+     {
+      "a": "c8:A",
+      "b": "c9:X",
+      "lock": true
+     }
+    ],
+    "rungs": [
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "S",
+         "n": "Dcy",
+         "nf": false
+        },
+        "p": null
+       },
+       {
+        "c": {
+         "t": "cap",
+         "n": "3S0",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "3YV14"
+      }
+     },
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "cap",
+         "n": "3S1",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "3YV12"
+      }
+     }
+    ],
+    "nid": 10
+   },
+   "tests": [
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "3A": 0
+     },
+     "zero": [
+      "3A"
+     ]
+    },
+    {
+     "a": "pulse",
+     "n": "Dcy",
+     "w": 6,
+     "cnt": {
+      "3A": 1
+     },
+     "exp": {
+      "3A": 0
+     },
+     "hint": "Ligne 1 : Dcy ET 3S0 → 3YV14. Ligne 2 : 3S1 → 3YV12."
+    },
+    {
+     "a": "",
+     "w": 3,
+     "exp": {
+      "3A": 0
+     },
+     "zero": [
+      "3A"
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "q": "Pourquoi le détecteur à chute de pression ne signale-t-il rien pendant le mouvement ?",
+     "ch": [
+      "La chambre qui se vide garde une contre-pression tant que la tige avance",
+      "Le détecteur est éteint pendant le mouvement",
+      "Le réducteur bloque le signal",
+      "La bobine coupe le détecteur"
+     ],
+     "ok": 0,
+     "ex": "La pression ne tombe à zéro qu’en fin de course, quand le piston s’arrête."
+    },
+    {
+     "q": "Quel est le rôle du pressostat ?",
+     "ch": [
+      "Transformer un signal pneumatique en contact électrique",
+      "Régler la pression",
+      "Mesurer le débit",
+      "Alimenter le vérin"
+     ],
+     "ok": 0,
+     "ex": "C’est une interface pneumatique → électrique."
+    }
+   ]
+  },
+  {
+   "id": "pu-5",
+   "niveau": "Banc électropneumatique",
+   "titre": "Banc — 5. Cycle carré à deux vérins",
+   "consigne": "Cycle : 2A sort, puis 3A sort, puis 2A rentre, puis 3A rentre.\nCapteurs : ILS 2S0 / 2S1 sur 2A, détecteurs à chute de pression 3S0 / 3S1 sur 3A.\nCommande : AU (arrêt d’urgence, interrupteur NF), Dcy (départ cycle), Auto (interrupteur : cycles enchaînés), voyant H1 « sous tension ».\nComplétez le schéma électrique.",
+   "palette": [],
+   "solution": {
+    "comps": [
+     {
+      "id": "c1",
+      "type": "cyl2",
+      "x": 72,
+      "y": 0,
+      "p": {
+       "name": "2A",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c2",
+      "type": "rd",
+      "x": 72,
+      "y": 120,
+      "p": {
+       "reg": 60,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c3",
+      "type": "rd",
+      "x": 192,
+      "y": 120,
+      "p": {
+       "reg": 60,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c4",
+      "type": "v",
+      "x": 0,
+      "y": 240,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "bob",
+        "n": "2YV14"
+       },
+       "R": {
+        "t": "bob",
+        "n": "2YV12"
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c5",
+      "type": "src",
+      "x": 82,
+      "y": 360,
+      "p": {
+       "bar": 3
+      },
+      "lock": true
+     },
+     {
+      "id": "c6",
+      "type": "cyl2",
+      "x": 492,
+      "y": 60,
+      "p": {
+       "name": "3A",
+       "t": 1,
+       "s0": "",
+       "s1": ""
+      },
+      "lock": true
+     },
+     {
+      "id": "c7",
+      "type": "rd",
+      "x": 492,
+      "y": 180,
+      "p": {
+       "reg": 60,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c8",
+      "type": "rd",
+      "x": 612,
+      "y": 180,
+      "p": {
+       "reg": 60,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c9",
+      "type": "v",
+      "x": 420,
+      "y": 300,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "bob",
+        "n": "3YV14"
+       },
+       "R": {
+        "t": "bob",
+        "n": "3YV12"
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c10",
+      "type": "src",
+      "x": 502,
+      "y": 420,
+      "p": {
+       "bar": 3
+      },
+      "lock": true
+     },
+     {
+      "id": "c11",
+      "type": "dcp",
+      "x": 400,
+      "y": 120,
+      "p": {},
+      "lock": true
+     },
+     {
+      "id": "c12",
+      "type": "pres",
+      "x": 400,
+      "y": 20,
+      "p": {
+       "n": "3S0"
+      },
+      "lock": true
+     },
+     {
+      "id": "c13",
+      "type": "dcp",
+      "x": 670,
+      "y": 120,
+      "p": {},
+      "lock": true
+     },
+     {
+      "id": "c14",
+      "type": "pres",
+      "x": 670,
+      "y": 20,
+      "p": {
+       "n": "3S1"
+      },
+      "lock": true
+     }
+    ],
+    "tubes": [
+     {
+      "a": "c1:A",
+      "b": "c2:2",
+      "lock": true
+     },
+     {
+      "a": "c1:B",
+      "b": "c3:2",
+      "lock": true
+     },
+     {
+      "a": "c2:1",
+      "b": "c4:4",
+      "lock": true
+     },
+     {
+      "a": "c3:1",
+      "b": "c4:2",
+      "lock": true
+     },
+     {
+      "a": "c4:1",
+      "b": "c5:1",
+      "lock": true
+     },
+     {
+      "a": "c6:A",
+      "b": "c7:2",
+      "lock": true
+     },
+     {
+      "a": "c6:B",
+      "b": "c8:2",
+      "lock": true
+     },
+     {
+      "a": "c7:1",
+      "b": "c9:4",
+      "lock": true
+     },
+     {
+      "a": "c8:1",
+      "b": "c9:2",
+      "lock": true
+     },
+     {
+      "a": "c9:1",
+      "b": "c10:1",
+      "lock": true
+     },
+     {
+      "a": "c6:A",
+      "b": "c11:X",
+      "lock": true
+     },
+     {
+      "a": "c11:A",
+      "b": "c12:X",
+      "lock": true
+     },
+     {
+      "a": "c6:B",
+      "b": "c13:X",
+      "lock": true
+     },
+     {
+      "a": "c13:A",
+      "b": "c14:X",
+      "lock": true
+     }
+    ],
+    "rungs": [
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "I",
+         "n": "AU",
+         "nf": true
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "H",
+       "n": "H1"
+      },
+      "lock": true
+     },
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "I",
+         "n": "AU",
+         "nf": true
+        },
+        "p": null
+       },
+       {
+        "c": {
+         "t": "S",
+         "n": "Dcy",
+         "nf": false
+        },
+        "p": {
+         "t": "I",
+         "n": "Auto",
+         "nf": false
+        }
+       },
+       {
+        "c": {
+         "t": "cap",
+         "n": "2S0",
+         "nf": false
+        },
+        "p": null
+       },
+       {
+        "c": {
+         "t": "cap",
+         "n": "3S0",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "2YV14"
+      }
+     },
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "cap",
+         "n": "2S1",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "3YV14"
+      }
+     },
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "cap",
+         "n": "3S1",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "2YV12"
+      }
+     },
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "cap",
+         "n": "2S0",
+         "nf": false
+        },
+        "p": null
+       },
+       {
+        "c": {
+         "t": "cap",
+         "n": "3S1",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "3YV12"
+      }
+     }
+    ],
+    "nid": 15
+   },
+   "tests": [
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "2A": 0,
+      "3A": 0
+     },
+     "zero": [
+      "2A",
+      "3A"
+     ],
+     "lamp": {
+      "H1": 1
+     }
+    },
+    {
+     "a": "pulse",
+     "n": "Dcy",
+     "w": 9,
+     "cnt": {
+      "2A": 1,
+      "3A": 1
+     },
+     "exp": {
+      "2A": 0,
+      "3A": 0
+     },
+     "hint": "2YV14 : AU ET (Dcy OU Auto) ET 2S0 ET 3S0 ; 3YV14 : 2S1 ; 2YV12 : 3S1 ; 3YV12 : 2S0 ET 3S1."
+    },
+    {
+     "a": "",
+     "w": 3,
+     "zero": [
+      "2A",
+      "3A"
+     ],
+     "hint": "Sans Auto, un seul cycle par impulsion sur Dcy."
+    },
+    {
+     "a": "on",
+     "n": "Auto",
+     "w": 16,
+     "cnt": {
+      "2A": 2
+     },
+     "hint": "Auto doit être en parallèle sur Dcy pour enchaîner les cycles."
+    },
+    {
+     "a": "off",
+     "n": "Auto",
+     "w": 9
+    },
+    {
+     "a": "on",
+     "n": "AU",
+     "w": 1
+    },
+    {
+     "a": "pulse",
+     "n": "Dcy",
+     "w": 4,
+     "zero": [
+      "2A",
+      "3A"
+     ],
+     "lamp": {
+      "H1": 0
+     },
+     "hint": "AU (contact NF) doit être en série dans la ligne de départ cycle : arrêt d’urgence enclenché, Dcy ne doit rien faire."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Pourquoi le bouton d’arrêt d’urgence est-il un contact à ouverture (NF) ?",
+     "ch": [
+      "Un fil coupé provoque l’arrêt : c’est une sécurité positive",
+      "Pour que le voyant s’allume",
+      "Il consomme moins de courant",
+      "Pour pouvoir le relâcher plus vite"
+     ],
+     "ok": 0,
+     "ex": "Contact NF : l’ouverture du circuit, volontaire ou par défaut de câblage, arrête l’installation."
+    },
+    {
+     "q": "Pourquoi 3YV12 demande-t-elle 2S0 ET 3S1 ?",
+     "ch": [
+      "3A ne doit rentrer qu’une fois 2A rentré",
+      "Pour aller plus vite",
+      "Pour économiser de l’air",
+      "Ce n’est pas nécessaire"
+     ],
+     "ok": 0,
+     "ex": "Le cycle impose 2A− avant 3A− : la condition 2S0 garantit cet ordre."
+    }
+   ]
+  },
+  {
+   "id": "pu-6",
+   "niveau": "Banc électropneumatique",
+   "titre": "Banc — 6. Cycle à trois vérins",
+   "consigne": "Cycle : 2A sort ; 3A sort ; 2A rentre et 1A sort ; 3A rentre et 1A rentre.\n1A : simple effet, 3/2 monostable (1YV14), capteur 1S0. 2A : ILS 2S0 / 2S1. 3A : détecteurs à chute de pression 3S0 / 3S1.\nAstuce : une même ligne peut commander deux bobines (« Ajouter une sortie en parallèle »).\nComplétez le schéma électrique.",
+   "palette": [],
+   "solution": {
+    "comps": [
+     {
+      "id": "c1",
+      "type": "cyl2",
+      "x": 72,
+      "y": 0,
+      "p": {
+       "name": "2A",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c2",
+      "type": "rd",
+      "x": 72,
+      "y": 120,
+      "p": {
+       "reg": 60,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c3",
+      "type": "rd",
+      "x": 192,
+      "y": 120,
+      "p": {
+       "reg": 60,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c4",
+      "type": "v",
+      "x": 0,
+      "y": 240,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "bob",
+        "n": "2YV14"
+       },
+       "R": {
+        "t": "bob",
+        "n": "2YV12"
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c5",
+      "type": "src",
+      "x": 82,
+      "y": 360,
+      "p": {
+       "bar": 3
+      },
+      "lock": true
+     },
+     {
+      "id": "c6",
+      "type": "cyl2",
+      "x": 492,
+      "y": 60,
+      "p": {
+       "name": "3A",
+       "t": 1,
+       "s0": "",
+       "s1": ""
+      },
+      "lock": true
+     },
+     {
+      "id": "c7",
+      "type": "rd",
+      "x": 492,
+      "y": 180,
+      "p": {
+       "reg": 60,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c8",
+      "type": "rd",
+      "x": 612,
+      "y": 180,
+      "p": {
+       "reg": 60,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c9",
+      "type": "v",
+      "x": 420,
+      "y": 300,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "bob",
+        "n": "3YV14"
+       },
+       "R": {
+        "t": "bob",
+        "n": "3YV12"
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c10",
+      "type": "src",
+      "x": 502,
+      "y": 420,
+      "p": {
+       "bar": 3
+      },
+      "lock": true
+     },
+     {
+      "id": "c11",
+      "type": "dcp",
+      "x": 400,
+      "y": 120,
+      "p": {},
+      "lock": true
+     },
+     {
+      "id": "c12",
+      "type": "pres",
+      "x": 400,
+      "y": 20,
+      "p": {
+       "n": "3S0"
+      },
+      "lock": true
+     },
+     {
+      "id": "c13",
+      "type": "dcp",
+      "x": 670,
+      "y": 120,
+      "p": {},
+      "lock": true
+     },
+     {
+      "id": "c14",
+      "type": "pres",
+      "x": 670,
+      "y": 20,
+      "p": {
+       "n": "3S1"
+      },
+      "lock": true
+     },
+     {
+      "id": "c15",
+      "type": "cyl1",
+      "x": 962,
+      "y": 0,
+      "p": {
+       "name": "1A",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c16",
+      "type": "rd",
+      "x": 962,
+      "y": 120,
+      "p": {
+       "reg": 60,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c17",
+      "type": "v",
+      "x": 880,
+      "y": 240,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "bob",
+        "n": "1YV14"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c18",
+      "type": "src",
+      "x": 952,
+      "y": 360,
+      "p": {
+       "bar": 3
+      },
+      "lock": true
+     }
+    ],
+    "tubes": [
+     {
+      "a": "c1:A",
+      "b": "c2:2",
+      "lock": true
+     },
+     {
+      "a": "c1:B",
+      "b": "c3:2",
+      "lock": true
+     },
+     {
+      "a": "c2:1",
+      "b": "c4:4",
+      "lock": true
+     },
+     {
+      "a": "c3:1",
+      "b": "c4:2",
+      "lock": true
+     },
+     {
+      "a": "c4:1",
+      "b": "c5:1",
+      "lock": true
+     },
+     {
+      "a": "c6:A",
+      "b": "c7:2",
+      "lock": true
+     },
+     {
+      "a": "c6:B",
+      "b": "c8:2",
+      "lock": true
+     },
+     {
+      "a": "c7:1",
+      "b": "c9:4",
+      "lock": true
+     },
+     {
+      "a": "c8:1",
+      "b": "c9:2",
+      "lock": true
+     },
+     {
+      "a": "c9:1",
+      "b": "c10:1",
+      "lock": true
+     },
+     {
+      "a": "c6:A",
+      "b": "c11:X",
+      "lock": true
+     },
+     {
+      "a": "c11:A",
+      "b": "c12:X",
+      "lock": true
+     },
+     {
+      "a": "c6:B",
+      "b": "c13:X",
+      "lock": true
+     },
+     {
+      "a": "c13:A",
+      "b": "c14:X",
+      "lock": true
+     },
+     {
+      "a": "c15:A",
+      "b": "c16:2",
+      "lock": true
+     },
+     {
+      "a": "c16:1",
+      "b": "c17:2",
+      "lock": true
+     },
+     {
+      "a": "c17:1",
+      "b": "c18:1",
+      "lock": true
+     }
+    ],
+    "rungs": [
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "I",
+         "n": "AU",
+         "nf": true
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "H",
+       "n": "H1"
+      },
+      "lock": true
+     },
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "I",
+         "n": "AU",
+         "nf": true
+        },
+        "p": null
+       },
+       {
+        "c": {
+         "t": "S",
+         "n": "Dcy",
+         "nf": false
+        },
+        "p": {
+         "t": "I",
+         "n": "Auto",
+         "nf": false
+        }
+       },
+       {
+        "c": {
+         "t": "cap",
+         "n": "1S0",
+         "nf": false
+        },
+        "p": null
+       },
+       {
+        "c": {
+         "t": "cap",
+         "n": "3S0",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "2YV14"
+      }
+     },
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "cap",
+         "n": "2S1",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "3YV14"
+      }
+     },
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "cap",
+         "n": "3S1",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "2YV12"
+      },
+      "more": [
+       {
+        "t": "Y",
+        "n": "1YV14"
+       }
+      ]
+     },
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "cap",
+         "n": "2S0",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "3YV12"
+      }
+     }
+    ],
+    "nid": 19
+   },
+   "tests": [
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "1A": 0,
+      "2A": 0,
+      "3A": 0
+     },
+     "zero": [
+      "1A",
+      "2A",
+      "3A"
+     ]
+    },
+    {
+     "a": "pulse",
+     "n": "Dcy",
+     "w": 10,
+     "cnt": {
+      "1A": 1,
+      "2A": 1,
+      "3A": 1
+     },
+     "exp": {
+      "1A": 0,
+      "2A": 0,
+      "3A": 0
+     },
+     "hint": "3S1 doit commander à la fois 2YV12 et 1YV14 ; 2S0 commande 3YV12 ; 2S1 commande 3YV14."
+    },
+    {
+     "a": "",
+     "w": 3,
+     "zero": [
+      "1A",
+      "2A",
+      "3A"
+     ],
+     "hint": "Un seul cycle par impulsion sans Auto."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Pourquoi 1A rentre-t-il tout seul en même temps que 3A ?",
+     "ch": [
+      "1YV14 n’est plus alimentée quand 3S1 s’ouvre, le ressort ramène 1V",
+      "Une bobine 1YV12 le commande",
+      "3A pousse mécaniquement 1A",
+      "Le réducteur le ramène"
+     ],
+     "ok": 0,
+     "ex": "1V est monostable : 1A reste sorti tant que 3S1 (et donc 1YV14) est actif."
+    },
+    {
+     "q": "Pourquoi le bouton d’arrêt d’urgence est-il un contact à ouverture (NF) ?",
+     "ch": [
+      "Un fil coupé provoque l’arrêt : c’est une sécurité positive",
+      "Pour que le voyant s’allume",
+      "Il consomme moins de courant",
+      "Pour pouvoir le relâcher plus vite"
+     ],
+     "ok": 0,
+     "ex": "Contact NF : l’ouverture du circuit, volontaire ou par défaut de câblage, arrête l’installation."
+    }
+   ]
+  },
+  {
+   "id": "pn-bridage",
+   "niveau": "Pneumatique (cellules et galets)",
+   "titre": "Pneumatique — 1. Système de bridage",
+   "consigne": "Brider une pièce avec le vérin 1C : une impulsion sur S1 bride (sortie), une impulsion sur S2 libère (rentrée).\nLe voyant H2 s’allume quand la pièce est bridée (1S1), le voyant H1 quand elle est libérée (1S0).\nTracez les conduites manquantes (pilotages 14/12, capteurs et voyants).",
+   "palette": [],
+   "solution": {
+    "comps": [
+     {
+      "id": "c1",
+      "type": "cyl2",
+      "x": 300,
+      "y": 40,
+      "p": {
+       "name": "1C",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c2",
+      "type": "v",
+      "x": 228,
+      "y": 180,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "pil",
+        "n": ""
+       },
+       "R": {
+        "t": "pil",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c3",
+      "type": "src",
+      "x": 310,
+      "y": 300,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     },
+     {
+      "id": "c4",
+      "type": "v",
+      "x": 0,
+      "y": 300,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "bp",
+        "n": ""
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c5",
+      "type": "src",
+      "x": 72,
+      "y": 420,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     },
+     {
+      "id": "c6",
+      "type": "v",
+      "x": 440,
+      "y": 300,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "bp",
+        "n": ""
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c7",
+      "type": "src",
+      "x": 512,
+      "y": 420,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     },
+     {
+      "id": "c8",
+      "type": "v",
+      "x": 620,
+      "y": 40,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "galet",
+        "n": "1S0"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c9",
+      "type": "src",
+      "x": 692,
+      "y": 160,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     },
+     {
+      "id": "c10",
+      "type": "vp",
+      "x": 702,
+      "y": -60,
+      "p": {
+       "n": "H1"
+      },
+      "lock": true
+     },
+     {
+      "id": "c11",
+      "type": "v",
+      "x": 620,
+      "y": 220,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "galet",
+        "n": "1S1"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c12",
+      "type": "src",
+      "x": 692,
+      "y": 340,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     },
+     {
+      "id": "c13",
+      "type": "vp",
+      "x": 800,
+      "y": 150,
+      "p": {
+       "n": "H2"
+      },
+      "lock": true
+     }
+    ],
+    "tubes": [
+     {
+      "a": "c1:A",
+      "b": "c2:4",
+      "lock": true
+     },
+     {
+      "a": "c1:B",
+      "b": "c2:2",
+      "lock": true
+     },
+     {
+      "a": "c2:1",
+      "b": "c3:1",
+      "lock": true
+     },
+     {
+      "a": "c4:1",
+      "b": "c5:1",
+      "lock": true
+     },
+     {
+      "a": "c6:1",
+      "b": "c7:1",
+      "lock": true
+     },
+     {
+      "a": "c4:2",
+      "b": "c2:pL"
+     },
+     {
+      "a": "c6:2",
+      "b": "c2:pR"
+     },
+     {
+      "a": "c8:1",
+      "b": "c9:1",
+      "lock": true
+     },
+     {
+      "a": "c8:2",
+      "b": "c10:1"
+     },
+     {
+      "a": "c11:1",
+      "b": "c12:1",
+      "lock": true
+     },
+     {
+      "a": "c11:2",
+      "b": "c13:1"
+     }
+    ],
+    "rungs": [],
+    "nid": 14
+   },
+   "tests": [
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "1C": 0
+     },
+     "lamp": {
+      "H1": 1,
+      "H2": 0
+     },
+     "hint": "Pièce libérée : H1 allumé par le galet 1S0 (sortie 2 de 1S0 vers H1)."
+    },
+    {
+     "a": "pulse",
+     "n": "v:c4:L",
+     "w": 3,
+     "exp": {
+      "1C": 1
+     },
+     "lamp": {
+      "H1": 0,
+      "H2": 1
+     },
+     "hint": "S1 (sortie 2) doit piloter le côté 14 de 1D ; le galet 1S1 alimente H2."
+    },
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "1C": 1
+     }
+    },
+    {
+     "a": "pulse",
+     "n": "v:c6:L",
+     "w": 3,
+     "exp": {
+      "1C": 0
+     },
+     "lamp": {
+      "H1": 1
+     },
+     "hint": "S2 (sortie 2) doit piloter le côté 12 de 1D."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Pourquoi la pièce reste-t-elle bridée après le relâchement de S1 ?",
+     "ch": [
+      "1D est bistable : il garde sa position",
+      "S1 reste enfoncé",
+      "Le galet 1S1 maintient le pilotage",
+      "Le vérin est bloqué par le réducteur"
+     ],
+     "ok": 0,
+     "ex": "Un distributeur à double pilotage mémorise le dernier ordre."
+    }
+   ]
+  },
+  {
+   "id": "pn-auto",
+   "niveau": "Pneumatique (cellules et galets)",
+   "titre": "Pneumatique — 2. Sortie et rentrée automatique",
+   "consigne": "Une impulsion sur Dcy fait sortir le vérin 1C, qui rentre automatiquement en arrivant sur 1S1.\nLe départ n’est autorisé que tige rentrée (1S0). Tracez les conduites de pilotage.",
+   "palette": [],
+   "solution": {
+    "comps": [
+     {
+      "id": "c1",
+      "type": "cyl2",
+      "x": 420,
+      "y": 40,
+      "p": {
+       "name": "1C",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c2",
+      "type": "v",
+      "x": 348,
+      "y": 200,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "pil",
+        "n": ""
+       },
+       "R": {
+        "t": "pil",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c3",
+      "type": "v",
+      "x": 40,
+      "y": 330,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "galet",
+        "n": "1S0"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c4",
+      "type": "v",
+      "x": 40,
+      "y": 460,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "bp",
+        "n": ""
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c5",
+      "type": "v",
+      "x": 600,
+      "y": 330,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "galet",
+        "n": "1S1"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c6",
+      "type": "src",
+      "x": 430,
+      "y": 560,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     }
+    ],
+    "tubes": [
+     {
+      "a": "c1:A",
+      "b": "c2:4",
+      "lock": true
+     },
+     {
+      "a": "c1:B",
+      "b": "c2:2",
+      "lock": true
+     },
+     {
+      "a": "c6:1",
+      "b": "c2:1",
+      "lock": true
+     },
+     {
+      "a": "c6:1",
+      "b": "c3:1"
+     },
+     {
+      "a": "c6:1",
+      "b": "c5:1"
+     },
+     {
+      "a": "c3:2",
+      "b": "c4:1"
+     },
+     {
+      "a": "c4:2",
+      "b": "c2:pL"
+     },
+     {
+      "a": "c5:2",
+      "b": "c2:pR"
+     }
+    ],
+    "rungs": [],
+    "nid": 7
+   },
+   "tests": [
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "1C": 0
+     },
+     "zero": [
+      "1C"
+     ]
+    },
+    {
+     "a": "pulse",
+     "n": "v:c4:L",
+     "w": 5,
+     "cnt": {
+      "1C": 1
+     },
+     "exp": {
+      "1C": 0
+     },
+     "hint": "1S0 alimente Dcy (orifice 1) ; Dcy (sortie 2) pilote le côté 14 ; 1S1 (sortie 2) pilote le côté 12."
+    },
+    {
+     "a": "",
+     "w": 3,
+     "zero": [
+      "1C"
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "q": "Que se passe-t-il si Dcy reste appuyé ?",
+     "ch": [
+      "Le vérin enchaîne les allers-retours",
+      "Le vérin reste sorti",
+      "Rien ne bouge",
+      "Le vérin fait un seul cycle"
+     ],
+     "ok": 0,
+     "ex": "À chaque retour en 1S0, la condition « Dcy ET 1S0 » redevient vraie."
+    }
+   ]
+  },
+  {
+   "id": "pn-presse",
+   "niveau": "Pneumatique (cellules et galets)",
+   "titre": "Pneumatique — 3. Presse de marquage",
+   "consigne": "Dcy : le vérin 1C bride la pièce ; H2 s’allume (1S1). Ensuite seulement, une impulsion sur S1 fait sortir 2C (marquage) ; H1 s’allume (2S1).\nUne impulsion sur S2 (possible seulement quand 2C est sorti) remonte 2C et débride 1C.\nTracez les conduites manquantes.",
+   "palette": [],
+   "solution": {
+    "comps": [
+     {
+      "id": "c1",
+      "type": "cyl2",
+      "x": 300,
+      "y": 0,
+      "p": {
+       "name": "1C",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c2",
+      "type": "v",
+      "x": 228,
+      "y": 140,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "pil",
+        "n": ""
+       },
+       "R": {
+        "t": "pil",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c3",
+      "type": "src",
+      "x": 310,
+      "y": 260,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     },
+     {
+      "id": "c4",
+      "type": "cyl2",
+      "x": 300,
+      "y": 320,
+      "p": {
+       "name": "2C",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c5",
+      "type": "v",
+      "x": 228,
+      "y": 460,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "pil",
+        "n": ""
+       },
+       "R": {
+        "t": "pil",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c6",
+      "type": "src",
+      "x": 310,
+      "y": 580,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     },
+     {
+      "id": "c7",
+      "type": "v",
+      "x": 0,
+      "y": 200,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "bp",
+        "n": ""
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c8",
+      "type": "src",
+      "x": 72,
+      "y": 320,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     },
+     {
+      "id": "c9",
+      "type": "v",
+      "x": 560,
+      "y": 0,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "galet",
+        "n": "1S1"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c10",
+      "type": "src",
+      "x": 632,
+      "y": 120,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     },
+     {
+      "id": "c11",
+      "type": "vp",
+      "x": 642,
+      "y": -100,
+      "p": {
+       "n": "H2"
+      },
+      "lock": true
+     },
+     {
+      "id": "c12",
+      "type": "v",
+      "x": 0,
+      "y": 480,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "bp",
+        "n": ""
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c13",
+      "type": "v",
+      "x": 560,
+      "y": 320,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "galet",
+        "n": "2S1"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c14",
+      "type": "src",
+      "x": 632,
+      "y": 440,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     },
+     {
+      "id": "c15",
+      "type": "vp",
+      "x": 642,
+      "y": 220,
+      "p": {
+       "n": "H1"
+      },
+      "lock": true
+     },
+     {
+      "id": "c16",
+      "type": "v",
+      "x": 560,
+      "y": 520,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "bp",
+        "n": ""
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     }
+    ],
+    "tubes": [
+     {
+      "a": "c1:A",
+      "b": "c2:4",
+      "lock": true
+     },
+     {
+      "a": "c1:B",
+      "b": "c2:2",
+      "lock": true
+     },
+     {
+      "a": "c2:1",
+      "b": "c3:1",
+      "lock": true
+     },
+     {
+      "a": "c4:A",
+      "b": "c5:4",
+      "lock": true
+     },
+     {
+      "a": "c4:B",
+      "b": "c5:2",
+      "lock": true
+     },
+     {
+      "a": "c5:1",
+      "b": "c6:1",
+      "lock": true
+     },
+     {
+      "a": "c7:1",
+      "b": "c8:1",
+      "lock": true
+     },
+     {
+      "a": "c7:2",
+      "b": "c2:pL"
+     },
+     {
+      "a": "c9:1",
+      "b": "c10:1",
+      "lock": true
+     },
+     {
+      "a": "c9:2",
+      "b": "c11:1"
+     },
+     {
+      "a": "c9:2",
+      "b": "c12:1"
+     },
+     {
+      "a": "c12:2",
+      "b": "c5:pL"
+     },
+     {
+      "a": "c13:1",
+      "b": "c14:1",
+      "lock": true
+     },
+     {
+      "a": "c13:2",
+      "b": "c15:1"
+     },
+     {
+      "a": "c13:2",
+      "b": "c16:1"
+     },
+     {
+      "a": "c16:2",
+      "b": "c5:pR"
+     },
+     {
+      "a": "c16:2",
+      "b": "c2:pR"
+     }
+    ],
+    "rungs": [],
+    "nid": 17
+   },
+   "tests": [
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "1C": 0,
+      "2C": 0
+     }
+    },
+    {
+     "a": "pulse",
+     "n": "v:c12:L",
+     "w": 3,
+     "exp": {
+      "1C": 0,
+      "2C": 0
+     },
+     "hint": "S1 ne doit rien faire tant que la pièce n’est pas bridée : alimentez S1 par la sortie du galet 1S1."
+    },
+    {
+     "a": "pulse",
+     "n": "v:c7:L",
+     "w": 3,
+     "exp": {
+      "1C": 1,
+      "2C": 0
+     },
+     "lamp": {
+      "H2": 1
+     },
+     "hint": "Dcy (sortie 2) pilote le côté 14 de 1D ; 1S1 alimente H2."
+    },
+    {
+     "a": "pulse",
+     "n": "v:c12:L",
+     "w": 3,
+     "exp": {
+      "1C": 1,
+      "2C": 1
+     },
+     "lamp": {
+      "H1": 1
+     },
+     "hint": "S1 (sortie 2) pilote le côté 14 de 2D ; 2S1 alimente H1."
+    },
+    {
+     "a": "pulse",
+     "n": "v:c16:L",
+     "w": 4,
+     "exp": {
+      "1C": 0,
+      "2C": 0
+     },
+     "hint": "S2, alimenté par 2S1, pilote le côté 12 de 2D ET le côté 12 de 1D."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Pourquoi S1 est-il alimenté par la sortie du galet 1S1 ?",
+     "ch": [
+      "Le marquage n’est possible que pièce bridée",
+      "Pour économiser de l’air",
+      "Pour allumer H1",
+      "Pour ralentir 2C"
+     ],
+     "ok": 0,
+     "ex": "C’est une sécurité : condition « S1 ET 1S1 » obtenue en série."
+    }
+   ]
+  },
+  {
+   "id": "pn-carre",
+   "niveau": "Pneumatique (cellules et galets)",
+   "titre": "Pneumatique — 4. Cycle carré à deux vérins (cellule ET)",
+   "consigne": "Cycle : Dcy ET 2S0 → 1C+ ; 1S1 → 2C+ ; 2S1 → 1C− ; 1S0 → 2C−.\nLa cellule ET 1K réalise la condition de départ. Tracez les conduites de pilotage.",
+   "palette": [],
+   "solution": {
+    "comps": [
+     {
+      "id": "c1",
+      "type": "cyl2",
+      "x": 300,
+      "y": 0,
+      "p": {
+       "name": "1C",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c2",
+      "type": "v",
+      "x": 228,
+      "y": 140,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "pil",
+        "n": ""
+       },
+       "R": {
+        "t": "pil",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c3",
+      "type": "src",
+      "x": 310,
+      "y": 260,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     },
+     {
+      "id": "c4",
+      "type": "cyl2",
+      "x": 300,
+      "y": 320,
+      "p": {
+       "name": "2C",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c5",
+      "type": "v",
+      "x": 228,
+      "y": 460,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "pil",
+        "n": ""
+       },
+       "R": {
+        "t": "pil",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c6",
+      "type": "src",
+      "x": 310,
+      "y": 580,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     },
+     {
+      "id": "c7",
+      "type": "et",
+      "x": 120,
+      "y": 230,
+      "p": {},
+      "lock": true
+     },
+     {
+      "id": "c8",
+      "type": "v",
+      "x": -60,
+      "y": 330,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "bp",
+        "n": ""
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c9",
+      "type": "src",
+      "x": 12,
+      "y": 450,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     },
+     {
+      "id": "c10",
+      "type": "v",
+      "x": 560,
+      "y": 0,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "galet",
+        "n": "1S0"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c11",
+      "type": "src",
+      "x": 632,
+      "y": 120,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     },
+     {
+      "id": "c12",
+      "type": "v",
+      "x": 560,
+      "y": 160,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "galet",
+        "n": "1S1"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c13",
+      "type": "src",
+      "x": 632,
+      "y": 280,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     },
+     {
+      "id": "c14",
+      "type": "v",
+      "x": 560,
+      "y": 320,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "galet",
+        "n": "2S0"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c15",
+      "type": "src",
+      "x": 632,
+      "y": 440,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     },
+     {
+      "id": "c16",
+      "type": "v",
+      "x": 560,
+      "y": 480,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "galet",
+        "n": "2S1"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c17",
+      "type": "src",
+      "x": 632,
+      "y": 600,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     }
+    ],
+    "tubes": [
+     {
+      "a": "c1:A",
+      "b": "c2:4",
+      "lock": true
+     },
+     {
+      "a": "c1:B",
+      "b": "c2:2",
+      "lock": true
+     },
+     {
+      "a": "c2:1",
+      "b": "c3:1",
+      "lock": true
+     },
+     {
+      "a": "c4:A",
+      "b": "c5:4",
+      "lock": true
+     },
+     {
+      "a": "c4:B",
+      "b": "c5:2",
+      "lock": true
+     },
+     {
+      "a": "c5:1",
+      "b": "c6:1",
+      "lock": true
+     },
+     {
+      "a": "c8:1",
+      "b": "c9:1",
+      "lock": true
+     },
+     {
+      "a": "c8:2",
+      "b": "c7:X"
+     },
+     {
+      "a": "c7:A",
+      "b": "c2:pL"
+     },
+     {
+      "a": "c10:1",
+      "b": "c11:1",
+      "lock": true
+     },
+     {
+      "a": "c12:1",
+      "b": "c13:1",
+      "lock": true
+     },
+     {
+      "a": "c14:1",
+      "b": "c15:1",
+      "lock": true
+     },
+     {
+      "a": "c16:1",
+      "b": "c17:1",
+      "lock": true
+     },
+     {
+      "a": "c10:2",
+      "b": "c5:pR"
+     },
+     {
+      "a": "c12:2",
+      "b": "c5:pL"
+     },
+     {
+      "a": "c14:2",
+      "b": "c7:Y"
+     },
+     {
+      "a": "c16:2",
+      "b": "c2:pR"
+     }
+    ],
+    "rungs": [],
+    "nid": 18
+   },
+   "tests": [
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "1C": 0,
+      "2C": 0
+     },
+     "zero": [
+      "1C",
+      "2C"
+     ]
+    },
+    {
+     "a": "pulse",
+     "n": "v:c8:L",
+     "w": 6,
+     "cnt": {
+      "1C": 1,
+      "2C": 1
+     },
+     "exp": {
+      "1C": 0,
+      "2C": 0
+     },
+     "hint": "Dcy et 2S0 sur les entrées X et Y de la cellule ET, sortie vers 14 de 1D ; 1S1 → 14 de 2D ; 2S1 → 12 de 1D ; 1S0 → 12 de 2D."
+    },
+    {
+     "a": "",
+     "w": 3,
+     "zero": [
+      "1C",
+      "2C"
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "q": "Quand la sortie de la cellule ET est-elle sous pression ?",
+     "ch": [
+      "Quand ses deux entrées X et Y sont sous pression",
+      "Quand une seule entrée est sous pression",
+      "Quand aucune entrée n’est alimentée",
+      "En permanence"
+     ],
+     "ok": 0,
+     "ex": "Fonction logique ET : les deux conditions doivent être vraies."
+    }
+   ]
   }
  ]
 }

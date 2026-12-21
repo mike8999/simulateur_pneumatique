@@ -6,3 +6,5 @@ Simulateur en une seule page HTML : schéma pneumatique (source, distributeurs 3
 - `exercices.json` : exercices du mode élève (consigne, pièces fournies, vérification automatique, questions). Modifiable depuis le mode professeur (bouton « Enregistrer sur GitHub »).
 
 Adresse : https://mike8999.github.io/simulateur_pneumatique/
+
+- `v1/` : première version (21 déc. 2026), conservée.

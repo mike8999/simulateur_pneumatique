@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulateur pneumatique STI2D</title>
+<meta name="claude:search" content="Simulateur de circuits pneumatiques et électropneumatiques pour la STI2D et les Sciences de l'ingénieur. On place une source de pression, des distributeurs 3/2 et 5/2, des vérins simple et double effet, des réducteurs de débit et des capteurs, on les relie par des tuyaux, puis on câble un schéma électrique à contacts avec boutons, relais et bobines. La simulation anime les vérins, colore les conduites sous pression et trace un chronogramme, dans l'esprit de FluidSIM ou Automation Studio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2f6,#0e141b);--pa:light-dark(#fff,#151d27);--ink:light-dark(#14202c,#e4eaf0);--mu:light-dark(#566676,#93a4b5);--li:light-dark(#d3dbe3,#2a3644);--pr:light-dark(#1456c4,#5b9fff);--ex:light-dark(#86bcf0,#3f72a3);--el:light-dark(#cf1f2b,#ff6b6b);--ac:#ffd23f;--hd:light-dark(#0d3b66,#0a2540)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button,select{min-height:44px;border-radius:8px;border:1px solid var(--li);background:var(--pa);padding:0 12px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+.mut{color:var(--mu)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--hd);color:#fff;padding:14px 16px 12px}
+header h1{font:600 clamp(28px,5vw,42px)/1.05 'Barlow Condensed',sans-serif;margin:0}
+header p{margin:4px 0 12px;color:#c6d6e6;font-size:15px;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+.bar button,.bar select{background:#164f7e;border-color:#2c6a9d;color:#fff}
+.bar select option{color:#14202c;background:#fff}
+#run{background:var(--ac);color:#14202c;border-color:var(--ac);font-weight:600;min-width:120px}
+#run.on{background:#ff8c42;border-color:#ff8c42}
+</style>
+<header>
+  <h1>Simulateur pneumatique et électropneumatique</h1>
+  <p>Placez les composants, reliez les orifices par des tuyaux, câblez le schéma électrique, puis lancez la simulation.</p>
+  <div class="bar">
+    <button id="run">Simuler</button>
+    <button id="rst">Réinitialiser</button>
+    <button id="und">Annuler</button>
+    <select id="spd" aria-label="Vitesse de simulation"><option value="0.25">Vitesse ×0,25</option><option value="0.5">Vitesse ×0,5</option><option value="1" selected>Vitesse ×1</option><option value="2">Vitesse ×2</option></select>
+    <select id="exs" aria-label="Exemples"><option value="">Exemples…</option></select>
+    <button id="exp">Exporter</button>
+    <button id="imp">Importer</button>
+    <button id="bEx">Exercices</button>
+    <button id="bProf">Professeur</button>
+    <button id="bIdee">Boîte à idées</button>
+  </div>
+</header>
+
+<style>
+.tabs{display:flex;gap:6px;padding:10px 12px 0;overflow-x:auto}
+.tabs button{flex:none}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--pa);border-color:var(--ink)}
+main{display:grid;gap:12px;padding:10px 12px 28px;max-width:1600px;margin:auto}
+.pn{background:var(--pa);border:1px solid var(--li);border-radius:12px;overflow:hidden}
+.pn h2{font:600 22px/1.1 'Barlow Condensed',sans-serif;margin:0;padding:12px 12px 8px}
+@media(max-width:999px){.pn:not(.on){display:none}}
+@media(min-width:1000px){.tabs{display:none}main{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}#pC{grid-column:1/-1}}
+.pal{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px}
+.pal button{flex:none;font-size:15px}
+#wrap{position:relative;border-top:1px solid var(--li)}
+#svg{display:block;width:100%;height:min(62vh,620px);touch-action:none;background:var(--pa);color:var(--ink);user-select:none;-webkit-user-select:none}
+.zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.zoom button{min-width:44px;padding:0 8px;box-shadow:0 1px 3px #0003}
+#pup{position:absolute;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;max-width:75%;align-items:center}
+#pup button{min-width:54px;font-weight:600;box-shadow:0 1px 3px #0003;touch-action:none}
+#pup button.on{background:var(--el);color:#fff;border-color:var(--el)}
+.lamp{display:flex;align-items:center;gap:4px;background:var(--pa);border:1px solid var(--li);border-radius:8px;padding:4px 8px;font-size:14px}
+.lamp i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink)}
+.lamp.on i{background:var(--ac);box-shadow:0 0 10px var(--ac)}
+#msg{padding:8px 12px;font-size:15px;color:var(--mu);min-height:42px;border-top:1px solid var(--li)}
+#msg b{color:var(--el)}
+#props{padding:10px 12px 14px;border-top:1px solid var(--li);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+#props label{display:grid;gap:2px;font-size:14px;color:var(--mu)}
+#props label.ck{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink)}
+#props strong{align-self:center;font-size:17px}
+input[type=range]{width:180px;height:32px;accent-color:var(--pr)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--pr)}
+.s{stroke:var(--ink);stroke-width:2;fill:none}
+#svg text{fill:var(--ink);font:13px Barlow,sans-serif}
+#svg text.pl{fill:var(--mu);font-size:11px}
+.tb{fill:none;stroke:var(--ink);stroke-width:2.5}
+.tb.P{stroke:var(--pr);stroke-width:4.5}
+.tb.E{stroke:var(--ex);stroke-dasharray:8 5}
+.th{stroke:transparent;stroke-width:16;fill:none}
+.sel{fill:none;stroke:var(--ac);stroke-width:3;stroke-dasharray:6 4}
+.box.on{fill:color-mix(in srgb,var(--pr) 13%,transparent)}
+.chP{fill:color-mix(in srgb,var(--pr) 32%,transparent)}
+.po{fill:var(--pa);stroke:var(--ink);stroke-width:1.5}
+.po.P{fill:var(--pr)}.po.E{fill:var(--ex)}
+.po.pend{fill:var(--ac);stroke-width:3}
+.hit{fill:transparent}
+#svg .on2{stroke:var(--el)}#svg text.on2{fill:var(--el);font-weight:600}
+</style>
+<style>
+#exb{margin:12px 12px 0;background:var(--pa);border:1px solid var(--li);border-left:6px solid var(--ac);border-radius:12px;padding:12px 14px 14px;max-width:1576px}
+@media(min-width:1600px){#exb{margin-inline:auto}}
+#exb .exh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:start}
+#exb h2{font:600 26px/1.1 'Barlow Condensed',sans-serif;margin:0}
+#exb .exn{margin:0 0 2px;color:var(--mu);font-size:14px}
+#exC{margin:8px 0 0;max-width:80ch;white-space:pre-line}
+#exb .row{display:flex;flex-wrap:wrap;gap:8px}
+#exb .pri,.pri{background:var(--ink);color:var(--pa);border-color:var(--ink);font-weight:600}
+.res{margin-top:10px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--el) 10%,var(--pa));border:1px solid color-mix(in srgb,var(--el) 40%,transparent)}
+.res.ok{background:color-mix(in srgb,#2e9d4f 12%,var(--pa));border-color:#2e9d4f}
+.qq{margin-top:10px;border-top:1px solid var(--li);padding-top:8px}
+.qq fieldset{border:0;padding:6px 0;margin:0}
+.qq legend{font-weight:600;padding:0}
+.qq label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.qq input{width:20px;height:20px;accent-color:var(--pr)}
+.qf{font-size:15px;margin:2px 0 6px}.qf.ok{color:#2e9d4f}.qf.ko{color:var(--el)}
+.exl{display:grid;gap:8px}.exl button{text-align:left;padding:8px 12px;display:grid}
+.exl small{color:var(--mu)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}#sheet .chips label,.chips label{display:flex;align-items:center;gap:6px;border:1px solid var(--li);border-radius:20px;padding:6px 12px;min-height:40px;cursor:pointer;color:var(--ink)!important;font-size:15px!important}
+.chips input{width:18px;height:18px;accent-color:var(--pr)}
+.stp{border:1px solid var(--li);border-radius:10px;padding:10px;display:grid;gap:8px}
+.stp .g{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+#sheet input[type=text],#sheet input[type=number],#sheet input[type=password],#sheet textarea.t{width:100%;min-height:40px;border:1px solid var(--li);border-radius:8px;padding:6px 8px;background:var(--bg)}
+#sheet input[type=number]{width:90px}
+#sheet textarea.t{min-height:70px;font:15px/1.4 Barlow,sans-serif}
+</style>
+<section id="exb" hidden>
+  <div class="exh"><div><p class="exn" id="exN"></p><h2 id="exT"></h2></div><div class="row" id="exBt"></div></div>
+  <p id="exC"></p>
+  <div id="exR" class="res" hidden></div>
+  <div id="exQ"></div>
+</section>
+<nav class="tabs" role="tablist">
+  <button data-t="pP" aria-selected="true">Schéma pneumatique</button>
+  <button data-t="pE" aria-selected="false">Schéma électrique</button>
+  <button data-t="pC" aria-selected="false">Chronogramme</button>
+</nav>
+<main>
+<section class="pn on" id="pP">
+  <h2>Schéma pneumatique</h2>
+  <div class="pal" id="pal"></div>
+  <div id="wrap">
+    <svg id="svg" aria-label="Zone de schéma pneumatique"></svg>
+    <div id="pup"></div>
+    <div class="zoom"><button id="zi" aria-label="Zoomer">+</button><button id="zo" aria-label="Dézoomer">−</button><button id="zf">Cadrer</button></div>
+  </div>
+  <div id="msg"></div>
+  <div id="props"></div>
+</section>
+
+<style>
+#lad{overflow-x:auto;padding:4px 8px 8px;border-top:1px solid var(--li)}
+#lad svg{display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.rl{stroke:var(--ink);stroke-width:2;fill:none}
+.rl.en{stroke:var(--el);stroke-width:3}
+.ct{fill:var(--pa)}.ct.cl{fill:color-mix(in srgb,var(--el) 18%,var(--pa))}
+#lad text{fill:var(--ink);font:14px Barlow,sans-serif}
+#lad text.lb{font-weight:600}
+#lad text.mut{fill:var(--mu)}
+.add{fill:var(--pa);stroke:var(--mu);stroke-dasharray:3 3}
+#lad text.addt{fill:var(--mu);font-size:20px}
+#lad text.del{fill:var(--el);font-size:20px}
+.lrow{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 14px}
+.note{padding:0 12px 12px;font-size:15px;color:var(--mu);margin:0}
+</style>
+<section class="pn" id="pE">
+  <h2>Schéma électrique à contacts (24 V)</h2>
+  <p class="note">Chaque ligne : des contacts en série, un éventuel contact en parallèle, puis une bobine. Les bobines Y pilotent les distributeurs portant le même repère ; les capteurs a0, a1… suivent les vérins A, B…</p>
+  <div id="lad"></div>
+  <div class="lrow"><button id="addR">Ajouter une ligne</button></div>
+</section>
+
+<style>
+#ch{display:block;width:100%;color:var(--ink)}
+.cw{padding:6px 12px 12px;border-top:1px solid var(--li)}
+details{padding:0 12px 14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+details ul{margin:0;padding-left:20px}
+details li{margin:4px 0;max-width:80ch}
+</style>
+<section class="pn" id="pC">
+  <h2>Chronogramme</h2>
+  <div class="cw"><canvas id="ch" height="60"></canvas></div>
+  <details>
+    <summary>Mode d'emploi</summary>
+    <ul>
+      <li>Ajoutez un composant avec la barre au-dessus du schéma, puis faites-le glisser.</li>
+      <li>Pour tracer un tuyau : touchez un orifice (il devient jaune), puis un second orifice. Plusieurs tuyaux peuvent partir d'un même orifice.</li>
+      <li>Touchez un composant pour le régler (commande du distributeur, repère du vérin, ouverture du réducteur…) ou le supprimer.</li>
+      <li>Pendant la simulation, touchez le bouton poussoir ou le levier dessiné sur un distributeur pour l'actionner. Les boutons S et interrupteurs I du schéma électrique apparaissent aussi dans le pupitre en haut à gauche du schéma.</li>
+      <li>Conduites en bleu foncé : sous pression. En bleu clair pointillé : reliées à l'échappement.</li>
+      <li>Le réducteur de débit freine le sens 2 → 1 (débit sortant du vérin quand l'orifice 2 est côté vérin) ; le clapet laisse passer librement l'autre sens.</li>
+      <li>Le schéma est gardé dans ce navigateur. Utilisez Exporter / Importer pour le transmettre.</li>
+    </ul>
+  </details>
+</section>
+</main>
+
+<style>
+#sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
+#sheet.on{display:flex}
+#sheet .card{background:var(--pa);color:var(--ink);border-radius:14px;padding:16px;width:min(560px,100%);display:grid;gap:12px;max-height:90vh;overflow:auto}
+#sheet h3{margin:0;font:600 22px/1.1 'Barlow Condensed',sans-serif}
+#sheet label{display:grid;gap:4px;font-size:14px;color:var(--mu)}
+#sheet label.ck{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:44px}
+#sheet .row{display:flex;flex-wrap:wrap;gap:8px}
+#sheet .pri{background:var(--ink);color:var(--pa);border-color:var(--ink)}
+#sheet textarea{width:100%;min-height:180px;border:1px solid var(--li);border-radius:8px;padding:8px;background:var(--bg);font:13px/1.4 ui-monospace,monospace}
+</style>
+<div id="sheet"><div class="card" id="card"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const KEY='mike.pneuSim.v1',BW=48;
+const VDEF={
+ '3/2':{top:['2'],bot:['1','3'],off:{2:24,1:14,3:34},exh:['3'],pos:[{con:[['2','3']],blk:['1']},{con:[['1','2']],blk:['3']}]},
+ '5/2':{top:['4','2'],bot:['5','1','3'],off:{4:14,2:34,5:8,1:24,3:40},exh:['5','3'],pos:[{con:[['1','2'],['4','5']],blk:[]},{con:[['1','4'],['2','3']],blk:[]}]}
+};
+const CAPS=['a0','a1','b0','b1','c0','c1','d0','d1'];
+const LIST={S:['S0','S1','S2','S3','S4','S5'],I:['I1','I2','I3'],cap:CAPS,K:['K1','K2','K3','K4'],Y:['Y1','Y2','Y3','Y4','Y5','Y6'],H:['H1','H2','H3']};
+const CT={S:'Bouton poussoir (S)',I:'Interrupteur (I)',cap:'Capteur fin de course',K:'Contact de relais (K)'};
+const OT={Y:'Bobine de distributeur (Y)',K:'Bobine de relais (K)',H:'Voyant (H)'};
+const ACT={bp:'Bouton poussoir',levier:'Levier à accrochage',bob:'Bobine électrique',pil:'Pilotage pneumatique',galet:'Galet (capteur)',ressort:'Ressort (monostable)'};
+const NAME={src:'Source de pression',exh:'Échappement',man:'Manomètre',rd:'Réducteur de débit unidirectionnel',cyl1:'Vérin simple effet',cyl2:'Vérin double effet',v:'Distributeur'};
+const BBOX={src:[0,0,80,40],exh:[0,0,40,40],man:[0,0,90,40],rd:[0,0,90,80],cyl1:[-4,-20,300,84],cyl2:[-4,-20,300,84],v:[0,0,204,80]};
+const cp=o=>JSON.parse(JSON.stringify(o));
+function def(t){return cp(({src:{bar:6},exh:{},man:{},rd:{reg:30,inv:false},cyl1:{name:'A',t:1},cyl2:{name:'A',t:1},v:{w:'3/2',L:{t:'bp',n:''},R:{t:'ressort',n:''}}})[t])}
+
+/* ---------- Exemples ---------- */
+function E(f){const d={comps:[],tubes:[],rungs:[],nid:1};const C=(type,x,y,p)=>{const c={id:'c'+d.nid++,type,x,y,p:Object.assign(def(type),p||{})};d.comps.push(c);return c.id};const T=(a,pa,b,pb)=>d.tubes.push({a:a+':'+pa,b:b+':'+pb});f(C,T,d);return d}
+const ct=(t,n,nf)=>({t,n,nf:!!nf});
+const dbl=(C,T,L,R)=>{const v=C('cyl2',300,60),r1=C('rd',300,180),r2=C('rd',420,180),d=C('v',228,300,{w:'5/2',L,R}),s=C('src',310,420);T(v,'A',r1,'2');T(v,'B',r2,'2');T(r1,'1',d,'4');T(r2,'1',d,'2');T(d,'1',s,'1')};
+const EX=[
+ ['Schéma vide',()=>E(()=>{})],
+ ['Vérin simple effet — distributeur 3/2 manuel',()=>E((C,T)=>{const v=C('cyl1',300,60),r=C('rd',300,180),d=C('v',218,300),s=C('src',290,420);T(v,'A',r,'2');T(r,'1',d,'2');T(d,'1',s,'1')})],
+ ['Vérin double effet — 5/2 monostable électrique',()=>E((C,T,D)=>{dbl(C,T,{t:'bob',n:'Y1'},{t:'ressort',n:''});D.rungs=[{slots:[{c:ct('S','S1'),p:null}],out:{t:'Y',n:'Y1'}}]})],
+ ['Aller-retour automatique — 5/2 bistable et capteurs',()=>E((C,T,D)=>{dbl(C,T,{t:'bob',n:'Y1'},{t:'bob',n:'Y2'});D.rungs=[{slots:[{c:ct('I','I1'),p:null},{c:ct('cap','a0'),p:null}],out:{t:'Y',n:'Y1'}},{slots:[{c:ct('cap','a1'),p:null}],out:{t:'Y',n:'Y2'}}]})],
+ ['Marche / arrêt avec auto-maintien (relais K1)',()=>E((C,T,D)=>{dbl(C,T,{t:'bob',n:'Y1'},{t:'ressort',n:''});D.rungs=[{slots:[{c:ct('S','S1'),p:ct('K','K1')},{c:ct('S','S0',1),p:null}],out:{t:'K',n:'K1'}},{slots:[{c:ct('K','K1'),p:null}],out:{t:'Y',n:'Y1'}},{slots:[{c:ct('K','K1'),p:null}],out:{t:'H',n:'H1'}}]})],
+ ['Tout pneumatique — capteurs à galet a0 / a1',()=>E((C,T)=>{const v=C('cyl2',420,40),d=C('v',348,200,{w:'5/2',L:{t:'pil',n:''},R:{t:'pil',n:''}}),g0=C('v',40,330,{L:{t:'galet',n:'a0'},R:{t:'ressort',n:''}}),m=C('v',40,460),g1=C('v',600,330,{L:{t:'galet',n:'a1'},R:{t:'ressort',n:''}}),s=C('src',430,560);T(v,'A',d,'4');T(v,'B',d,'2');T(s,'1',d,'1');T(s,'1',m,'1');T(s,'1',g1,'1');T(m,'2',g0,'1');T(g0,'2',d,'pL');T(g1,'2',d,'pR')})]
+];
+
+/* ---------- État ---------- */
+let mode='libre',cur=null,DATA={pin:'',exercices:[]};
+const canEd=o=>mode!=='eleve'||!o||!o.lock;
+const lockBox=o=>mode==='prof'?`<label class="ck"><input type="checkbox" data-f="lock" ${o.lock?'checked':''}> Fourni à l'élève (verrouillé)</label>`:'';
+let doc,view={x:-20,y:-20,w:860,h:640},sel=null,pending=null,drag=null,pan=null,undo=[],uTag='',uT=0;
+const sim={run:false,t:0,k:1,cyl:{},vpos:{},K:new Set(),Y:new Set(),H:new Set(),pressed:new Set(),sw:new Set(),held:new Set(),lev:new Set(),ns:{},sens:{},ron:[],leak:false,ch:[]};
+const svg=$('#svg'),lad=$('#lad'),props=$('#props');
+const byId=id=>doc.comps.find(c=>c.id===id);
+function save(){if(mode==='prof'&&cur&&typeof syncCur==='function'){cur.solution=cp(doc);try{localStorage.setItem('pneu-ex-brouillon',JSON.stringify(DATA))}catch(e){}}try{localStorage.setItem(mode==='eleve'&&cur?KEY+':ex:'+cur.id:mode==='prof'&&cur?KEY+':prof':KEY,JSON.stringify(doc))}catch(e){}}
+function pushU(tag){const n=Date.now();if(tag&&tag===uTag&&n-uT<1500){uT=n;return}uTag=tag||'';uT=n;undo.push(JSON.stringify(doc));if(undo.length>60)undo.shift()}
+function clean(){doc.tubes=doc.tubes.filter(t=>pabs(t.a)&&pabs(t.b));doc.rungs=doc.rungs||[];let m=0;doc.comps.forEach(c=>{m=Math.max(m,+c.id.slice(1)||0)});doc.nid=Math.max(doc.nid||1,m+1)}
+
+/* ---------- Géométrie ---------- */
+function ports(c){const p=c.p;switch(c.type){
+ case 'src':case 'exh':return[['1',20,0]];case 'man':return[['1',20,40]];case 'rd':return[['2',20,0],['1',20,80]];
+ case 'cyl1':return[['A',20,60]];case 'cyl2':return[['A',20,60],['B',140,60]];
+ case 'v':{const d=VDEF[p.w],r=[];d.top.forEach(n=>r.push([n,78+d.off[n],0]));d.bot.forEach(n=>r.push([n,78+d.off[n],80]));if(p.L.t==='pil')r.push(['pL',0,40]);if(p.R.t==='pil')r.push(['pR',204,40]);return r}}return[]}
+function pabs(key){const [id,n]=key.split(':'),c=byId(id);if(!c)return null;const q=ports(c).find(r=>r[0]===n);return q?{x:c.x+q[1],y:c.y+q[2]}:null}
+function plabel(c,n){if(c.type==='rd')return n;if(c.type!=='v')return'';if(n==='pL')return c.p.w==='5/2'?'14':'12';if(n==='pR')return c.p.w==='5/2'?'12':'10';return n}
+const srcBar=()=>{const s=doc.comps.find(c=>c.type==='src');return s?s.p.bar:6};
+
+/* ---------- Dessin des composants ---------- */
+function actOn(c,side){const a=c.p[side],key=c.id+':'+side;switch(a.t){case 'bp':return sim.held.has(key);case 'levier':return sim.lev.has(key);case 'bob':return sim.Y.has(a.n);case 'pil':return sim.ns[c.id+':'+(side==='L'?'pL':'pR')]==='P';case 'galet':return!!sim.sens[a.n]}return false}
+function act(c,side,d,ex){const a=c.p[side],X=k=>ex+d*k,on=sim.run&&actOn(c,side),cl=on?'s on2':'s';let o='';
+ switch(a.t){
+ case 'ressort':o=`<polyline class="s" points="${[0,4,9,14,19,24,26].map((k,i)=>X(k)+','+(i===0||i===6?40:i%2?31:49)).join(' ')}"/>`;break;
+ case 'bp':o=`<path class="${cl}" d="M${X(0)} 40H${X(18)}M${X(18)} 31A9 9 0 0 ${d<0?0:1} ${X(18)} 49"/>`;break;
+ case 'levier':o=`<path class="${cl}" d="M${X(0)} 40H${X(12)}L${X(24)} 24"/><circle class="${cl}" cx="${X(24)}" cy="24" r="3"/>`;break;
+ case 'bob':{const x=Math.min(X(4),X(24));o=`<path class="${cl}" d="M${X(0)} 40H${X(4)}M${x} 30h20v20h-20zM${x} 50l20 -20"/><text class="${on?'on2':''}" x="${X(14)}" y="25" text-anchor="middle">${a.n}</text>`;break}
+ case 'galet':o=`<path class="${cl}" d="M${X(0)} 40H${X(16)}"/><circle class="${cl}" cx="${X(22)}" cy="40" r="6"/><text class="${on?'on2':''}" x="${X(20)}" y="25" text-anchor="middle">${a.n}</text>`;break;
+ case 'pil':o=`<path class="${cl}" stroke-dasharray="5 4" d="M${X(10)} 40H${X(30)}"/><path d="M${X(2)} 40L${X(10)} 35V45Z" fill="currentColor"/>`;break}
+ if(a.t==='bp'||a.t==='levier')o+=`<rect class="hit" data-act="${c.id}:${side}" x="${Math.min(X(0),X(30))}" y="18" width="30" height="44"/>`;
+ return o}
+function drawCyl(c){const pos=sim.cyl[c.id]||0,px=10+pos*120,n=c.p.name.toLowerCase(),A=sim.run&&sim.ns[c.id+':A']==='P',B=sim.run&&sim.ns[c.id+':B']==='P';let o='';
+ if(A)o+=`<rect class="chP" x="1" y="1" width="${px-1}" height="38"/>`;
+ if(B)o+=`<rect class="chP" x="${px+8}" y="1" width="${151-px}" height="38"/>`;
+ o+=`<rect class="s" x="0" y="0" width="160" height="40"/><rect x="${px}" y="2" width="8" height="36" fill="currentColor"/><rect class="s" x="${px+8}" y="17" width="150" height="6"/><line class="s" x1="20" y1="40" x2="20" y2="60"/>`;
+ if(c.type==='cyl2')o+=`<line class="s" x1="140" y1="40" x2="140" y2="60"/>`;
+ else{const x0=px+8,w=152-x0;o+=`<polyline class="s" style="stroke-width:1.5" points="${Array.from({length:9},(_,i)=>(x0+w*i/8).toFixed(1)+','+(i===0||i===8?20:i%2?6:34)).join(' ')}"/>`}
+ [0,1].forEach(j=>{const x=j?288:168,on=sim.sens[n+j];o+=`<line class="s ${on?'on2':''}" x1="${x}" y1="4" x2="${x}" y2="36"/><text class="${on?'on2':''}" x="${x}" y="52" text-anchor="middle">${n}${j}</text>`});
+ return o+`<text x="0" y="-6" style="font-weight:600">Vérin ${c.p.name}</text>`}
+const DRAW={
+ src:c=>`<line class="s" x1="20" y1="0" x2="20" y2="10"/><circle class="s" cx="20" cy="24" r="14"/><path d="M20 11L14 21H26Z" fill="currentColor"/><text x="40" y="29">${c.p.bar} bar</text>`,
+ exh:()=>`<line class="s" x1="20" y1="0" x2="20" y2="12"/><path class="s" d="M10 12H30L20 28Z"/><path class="s" d="M12 33H28M15 37H25"/>`,
+ man:c=>{const on=sim.run&&sim.ns[c.id+':1']==='P',b=on?srcBar():0,a=(-135+b*27)*Math.PI/180;return`<line class="s" x1="20" y1="32" x2="20" y2="40"/><circle class="s" cx="20" cy="18" r="14"/><line class="s" style="stroke:var(--el)" x1="20" y1="18" x2="${(20+11*Math.sin(a)).toFixed(1)}" y2="${(18-11*Math.cos(a)).toFixed(1)}"/><text x="38" y="23">${b.toFixed(1)} bar</text>`},
+ rd:c=>`<line class="s" x1="20" y1="0" x2="20" y2="80"/><path class="s" d="M13 28Q21 40 13 52M27 28Q19 40 27 52"/><line class="s" x1="6" y1="58" x2="33" y2="24" marker-end="url(#ar)"/><polyline class="s" points="20,12 46,12 46,68 20,68"/><g ${c.p.inv?'transform="matrix(1 0 0 -1 0 80)"':''}><circle class="s" cx="46" cy="36" r="5"/><polyline class="s" points="39,40 46,48 53,40"/></g><text x="56" y="44">${c.p.reg} %</text>`,
+ cyl1:drawCyl,cyl2:drawCyl,
+ v:c=>{const p=c.p,d=VDEF[p.w],pos=sim.vpos[c.id]||0,s=pos*BW;let o='';
+  d.top.forEach(n=>{const x=78+d.off[n];o+=`<line class="s" x1="${x}" y1="0" x2="${x}" y2="20"/>`});
+  d.bot.forEach(n=>{const x=78+d.off[n];o+=`<line class="s" x1="${x}" y1="60" x2="${x}" y2="80"/>`});
+  if(p.L.t==='pil'&&s)o+=`<line class="s" stroke-dasharray="5 4" x1="0" y1="40" x2="${s}" y2="40"/>`;
+  if(p.R.t==='pil')o+=`<line class="s" stroke-dasharray="5 4" x1="${156+s}" y1="40" x2="204" y2="40"/>`;
+  o+=`<g transform="translate(${s} 0)">`;
+  [1,0].forEach((pi,bi)=>{const bx=30+bi*BW,P=d.pos[pi],Y=n=>d.top.includes(n)?20:60;
+   o+=`<rect class="s box ${pi===pos?'on':''}" x="${bx}" y="20" width="${BW}" height="40"/>`;
+   P.con.forEach(([a,b])=>o+=`<line class="s" x1="${bx+d.off[a]}" y1="${Y(a)}" x2="${bx+d.off[b]}" y2="${Y(b)}" marker-end="url(#ar)"/>`);
+   P.blk.forEach(n=>{const x=bx+d.off[n],y=Y(n),e=y===20?28:52;o+=`<path class="s" d="M${x} ${y}V${e}M${x-5} ${e}H${x+5}"/>`})});
+  return o+act(c,'L',-1,30)+act(c,'R',1,126)+'</g>'}
+};
+
+/* ---------- Rendu du schéma pneumatique ---------- */
+function rPneu(){const k=view.w/(svg.clientWidth||800),hr=Math.max(12,17*k),pr=Math.max(4.5,2.6*k);updSens();
+ let o=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--li)" stroke-width=".6"/></pattern></defs><rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#gr)"/>`;
+ doc.tubes.forEach((t,i)=>{const a=pabs(t.a),b=pabs(t.b),ym=(a.y+b.y)/2,d=`M${a.x} ${a.y}V${ym}H${b.x}V${b.y}`,st=sim.run?(sim.ns[t.a]||''):'';
+  o+=`<path class="tb ${st}" d="${d}"/>${sel&&sel.k==='t'&&sel.i===i?`<path class="sel" d="${d}"/>`:''}<path class="th" data-tube="${i}" d="${d}"/>`});
+ doc.comps.forEach(c=>{const B=BBOX[c.type];o+=`<g transform="translate(${c.x} ${c.y})" data-comp="${c.id}"><rect class="hit" x="${B[0]}" y="${B[1]}" width="${B[2]}" height="${B[3]}"/>${DRAW[c.type](c)}${mode==='prof'&&c.lock?`<rect x="${B[0]-2}" y="${B[1]-2}" width="${B[2]+4}" height="${B[3]+4}" rx="4" fill="none" stroke="var(--mu)" stroke-dasharray="2 4"/>`:''}${sel&&sel.k==='c'&&sel.id===c.id?`<rect class="sel" x="${B[0]-4}" y="${B[1]-4}" width="${B[2]+8}" height="${B[3]+8}" rx="6"/>`:''}</g>`});
+ doc.comps.forEach(c=>ports(c).forEach(([n,x,y])=>{const key=c.id+':'+n,X=c.x+x,Y=c.y+y,st=sim.run?(sim.ns[key]||''):'',l=plabel(c,n);
+  o+=`<circle class="po ${st} ${pending===key?'pend':''}" cx="${X}" cy="${Y}" r="${pr}"/>`;
+  if(l)o+=`<text class="pl" x="${X+pr+2}" y="${Y+(y===0?-3:y===40?-6:12)}">${l}</text>`;
+  o+=`<circle class="hit" data-port="${key}" cx="${X}" cy="${Y}" r="${hr}"/>`}));
+ svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);svg.innerHTML=o}
+
+/* ---------- Schéma électrique ---------- */
+function cval(c){if(!c)return false;let v=false;if(c.t==='S')v=sim.pressed.has(c.n);else if(c.t==='I')v=sim.sw.has(c.n);else if(c.t==='cap')v=!!sim.sens[c.n];else if(c.t==='K')v=sim.K.has(c.n);return c.nf?!v:v}
+function ctc(c,cx,y,key){const cl=sim.run&&cval(c);return`<g data-lc="${key}"><rect class="ct ${cl?'cl':''}" x="${cx-24}" y="${y-30}" width="48" height="44" rx="4"/><path class="rl ${cl?'en':''}" d="M${cx-40} ${y}H${cx-8}M${cx+8} ${y}H${cx+40}M${cx-8} ${y-12}V${y+12}M${cx+8} ${y-12}V${y+12}${c.nf?`M${cx-13} ${y+12}L${cx+13} ${y-12}`:''}"/><text class="lb" x="${cx}" y="${y-17}" text-anchor="middle">${c.n}</text></g>`}
+function rLad(){const R=doc.rungs,ms=Math.max(1,...R.map(r=>r.slots.length)),ed=!sim.run,W=55+(ms+1)*90+110;let y=26,o='';
+ R.forEach((r,i)=>{const hp=r.slots.some(s=>s.p),H=hp?128:84,yl=y+46,on=sim.run&&sim.ron[i],xc=W-75;
+  o+=`<path class="rl ${on?'en':''}" d="M30 ${yl}H${xc-16}M${xc+16} ${yl}H${W-30}"/><text class="mut" x="36" y="${yl-22}">${i+1}</text>`;
+  r.slots.forEach((s,j)=>{const cx=100+j*90;o+=ctc(s.c,cx,yl,`${i}:${j}:c`);if(s.p)o+=`<path class="rl" d="M${cx-40} ${yl}V${yl+50}H${cx-24}M${cx+24} ${yl+50}H${cx+40}V${yl}"/>`+ctc(s.p,cx,yl+50,`${i}:${j}:p`)});
+  if(ed&&canEd(r)&&r.slots.length<7){const x=100+r.slots.length*90;o+=`<g data-la="${i}"><circle class="add" cx="${x}" cy="${yl}" r="16"/><text class="addt" x="${x}" y="${yl+7}" text-anchor="middle">+</text></g>`}
+  const oc=r.out;o+=`<g data-lo="${i}"><rect class="hit" x="${xc-30}" y="${yl-40}" width="60" height="60"/><circle class="rl ${on?'en':''}" style="fill:var(--pa)" cx="${xc}" cy="${yl}" r="16"/>${oc.t==='H'?`<path class="rl ${on?'en':''}" d="M${xc-11} ${yl-11}l22 22m0 -22l-22 22"/>`:`<text x="${xc}" y="${yl+5}" text-anchor="middle" class="mut">${oc.t==='K'?'K':'Y'}</text>`}<text class="lb" x="${xc}" y="${yl-24}" text-anchor="middle">${oc.n}</text></g>`;
+  if(mode==='prof'&&r.lock)o+=`<text class="mut" x="${W-36}" y="${y+22}" text-anchor="end">fournie</text>`;if(ed&&canEd(r))o+=`<g data-ld="${i}"><rect class="hit" x="${W-30}" y="${y+2}" width="30" height="30"/><text class="del" x="${W-15}" y="${y+22}" text-anchor="middle">×</text></g>`;
+  y+=H});
+ o=`<text x="30" y="16" text-anchor="middle" class="mut">+24 V</text><text x="${W-30}" y="16" text-anchor="middle" class="mut">0 V</text><path class="rl" d="M30 22V${y}M${W-30} 22V${y}"/>`+o;
+ lad.innerHTML=R.length?`<svg width="${W}" height="${y+8}" viewBox="0 0 ${W} ${y+8}">${o}</svg>`:'<p class="note" style="padding:12px 4px">Aucune ligne : ce montage est piloté sans électricité.</p>'}
+
+/* ---------- Simulation ---------- */
+function updSens(){sim.sens={};doc.comps.forEach(c=>{if(!c.type.startsWith('cyl'))return;const p=sim.cyl[c.id]||0,n=c.p.name.toLowerCase();if(p<=.005)sim.sens[n+'0']=1;if(p>=.995)sim.sens[n+'1']=1})}
+function elec(){for(let it=0;it<5;it++){const O={Y:new Set(),K:new Set(),H:new Set()};sim.ron=doc.rungs.map(r=>{const on=r.slots.length>0&&r.slots.every(s=>cval(s.c)||cval(s.p));if(on)O[r.out.t].add(r.out.n);return on});sim.Y=O.Y;sim.H=O.H;const same=[...O.K].sort().join()===[...sim.K].sort().join();sim.K=O.K;if(same)break}}
+function valves(){doc.comps.forEach(c=>{if(c.type!=='v')return;const l=actOn(c,'L'),r=actOn(c,'R');let p=sim.vpos[c.id]||0;if(c.p.R.t==='ressort')p=l?1:0;else if(l&&!r)p=1;else if(r&&!l)p=0;sim.vpos[c.id]=p})}
+let ADJ={},EXH=[],FILL={};
+function pneu(){const adj={},S=[],Ex=[],add=(a,b,fab,fba)=>{(adj[a]=adj[a]||[]).push([b,fab]);(adj[b]=adj[b]||[]).push([a,fba])};
+ doc.tubes.forEach(t=>add(t.a,t.b,1,1));
+ doc.comps.forEach(c=>{const k=n=>c.id+':'+n;
+  if(c.type==='src')S.push(k(1));if(c.type==='exh')Ex.push(k(1));
+  if(c.type==='v'){const d=VDEF[c.p.w];d.exh.forEach(n=>Ex.push(k(n)));d.pos[sim.vpos[c.id]||0].con.forEach(([a,b])=>add(k(a),k(b),1,1))}
+  if(c.type==='rd'){const r=Math.max(.03,c.p.reg/100);c.p.inv?add(k(1),k(2),r,1):add(k(1),k(2),1,r)}});
+ const reach=st=>{const s=new Set(st),q=[...st];while(q.length){const n=q.pop();(adj[n]||[]).forEach(([m])=>{if(!s.has(m)){s.add(m);q.push(m)}})}return s};
+ const P=reach(S),Es=reach(Ex);sim.ns={};sim.leak=false;
+ P.forEach(n=>{sim.ns[n]='P';if(Es.has(n))sim.leak=true});Es.forEach(n=>{if(!P.has(n))sim.ns[n]='E'});
+ ADJ=adj;EXH=Ex;FILL=widest(S)}
+function widest(st){const b={};st.forEach(n=>b[n]=1);let ch=true,g=0;while(ch&&g++<200){ch=false;for(const n in b)(ADJ[n]||[]).forEach(([m,f])=>{const v=Math.min(b[n],f);if(v>(b[m]||0)){b[m]=v;ch=true}})}return b}
+function exf(n){const b=widest([n]);return Math.max(0,...EXH.map(e=>b[e]||0))}
+function cyls(dt){doc.comps.forEach(c=>{if(!c.type.startsWith('cyl'))return;const A=c.id+':A',B=c.id+':B',a=sim.ns[A]||'T',b=sim.ns[B]||'T';let dir=0,f=0;
+ if(c.type==='cyl2'){if(a==='P'&&b==='E'){dir=1;f=Math.min(FILL[A]||0,exf(B))}else if(b==='P'&&a==='E'){dir=-1;f=Math.min(FILL[B]||0,exf(A))}}
+ else{if(a==='P'){dir=1;f=FILL[A]||0}else if(a==='E'){dir=-1;f=exf(A)}}
+ sim.cyl[c.id]=Math.min(1,Math.max(0,(sim.cyl[c.id]||0)+dir*f*dt/c.p.t))})}
+function rec(){const l=sim.ch[sim.ch.length-1];if(l&&sim.t-l.t<.05)return;const c={};doc.comps.forEach(x=>{if(x.type.startsWith('cyl'))c[x.id]=sim.cyl[x.id]||0});sim.ch.push({t:sim.t,c,on:[...sim.Y,...sim.K,...sim.H,...sim.pressed,...sim.sw]});if(sim.ch.length>900)sim.ch.shift()}
+function step(dt){sim.t+=dt;updSens();elec();valves();pneu();cyls(dt);updSens();rec()}
+let last=0;function loop(ts){if(!sim.run)return;const dt=Math.min(.05,(ts-(last||ts))/1000)*sim.k;last=ts;step(dt);rPneu();rLad();rPup();rMsg();if(tab==='pC'||wide())rCh();requestAnimationFrame(loop)}
+function reset(){Object.assign(sim,{t:0,cyl:{},vpos:{},K:new Set(),Y:new Set(),H:new Set(),pressed:new Set(),sw:new Set(),held:new Set(),lev:new Set(),ns:{},ron:[],leak:false,ch:[]})}
+
+/* ---------- Pupitre, messages, chronogramme ---------- */
+function ladNames(){const s=new Set(),o=new Set();doc.rungs.forEach(r=>{r.slots.forEach(x=>[x.c,x.p].forEach(c=>{if(c&&(c.t==='S'||c.t==='I'))s.add(c.n)}));o.add(r.out.n)});return{b:[...s].sort(),o:[...o].sort()}}
+function rPup(){const {b,o}=ladNames();$('#pup').innerHTML=b.map(n=>`<button data-pb="${n}" class="${sim.pressed.has(n)||sim.sw.has(n)?'on':''}" title="${n[0]==='I'?'Interrupteur':'Bouton poussoir'}">${n}</button>`).join('')+o.filter(n=>n[0]==='H').map(n=>`<span class="lamp ${sim.H.has(n)?'on':''}"><i></i>${n}</span>`).join('')}
+function rMsg(){let m;if(pending)m='Orifice choisi : touchez un second orifice pour tracer le tuyau, ou le même pour annuler.';else if(sim.run)m=`Simulation en cours, t = ${sim.t.toFixed(1)} s. Actionnez les boutons et leviers des distributeurs ou le pupitre.`;else m='Simulation arrêtée. Appuyez sur Simuler pour lancer le montage.';if(sim.run&&sim.leak)m=`<b>Attention : l'alimentation débouche directement à l'échappement (fuite).</b> `+m;$('#msg').innerHTML=m}
+function rCh(){const cv=$('#ch'),{o}=ladNames(),{b}=ladNames();const sigs=[...doc.comps.filter(c=>c.type.startsWith('cyl')).map(c=>({l:'Vérin '+c.p.name,k:c.id,a:1})),...b.map(n=>({l:n,k:n})),...o.map(n=>({l:n,k:n}))];
+ const rh=36,W=cv.clientWidth||600,H=Math.max(1,sigs.length)*rh+28,dp=devicePixelRatio||1;cv.style.height=H+'px';cv.width=W*dp;cv.height=H*dp;const g=cv.getContext('2d');g.scale(dp,dp);
+ const ink=getComputedStyle(cv).color,lw=78,span=20,t1=Math.max(span,sim.t),t0=t1-span,X=t=>lw+(t-t0)/span*(W-lw-8);
+ g.font='13px Barlow,sans-serif';g.lineWidth=1;g.strokeStyle='rgba(128,128,128,.25)';g.fillStyle=ink;
+ for(let t=Math.ceil(t0/2)*2;t<=t1;t+=2){const x=X(t);g.beginPath();g.moveTo(x,0);g.lineTo(x,H-20);g.stroke();g.fillText(t+' s',x-8,H-5)}
+ if(!sigs.length){g.fillText('Ajoutez un vérin pour voir son chronogramme.',8,20);return}
+ sigs.forEach((s,r)=>{const y0=r*rh+6,base=y0+rh-10,hi=y0+4;g.fillStyle=ink;g.fillText(s.l,4,base-6);g.strokeStyle='rgba(128,128,128,.35)';g.beginPath();g.moveTo(lw,base);g.lineTo(W-8,base);g.stroke();
+  g.strokeStyle=s.a?'#2f7fe0':'#d1242f';g.lineWidth=2;g.beginPath();let py=null;
+  sim.ch.forEach(p=>{if(p.t<t0)return;const v=s.a?(p.c[s.k]||0):(p.on.includes(s.k)?1:0),x=X(p.t),y=base-(base-hi)*v;if(py===null)g.moveTo(x,y);else if(s.a)g.lineTo(x,y);else{g.lineTo(x,py);g.lineTo(x,y)}py=y});g.stroke();g.lineWidth=1})}
+function render(){rPneu();rLad();rProps();rPup();rMsg();rCh()}
+
+/* ---------- Propriétés ---------- */
+function rProps(){if(!sel){props.innerHTML='<span class="mut">Touchez un composant pour le régler, ou un orifice puis un autre pour tracer un tuyau.</span>';return}
+ if(sel.k==='t'){const t=doc.tubes[sel.i];props.innerHTML='<strong>Tuyau</strong>'+(canEd(t)?'<button data-x="del">Supprimer le tuyau</button>':'<span class="mut">Tuyau fourni (verrouillé)</span>')+lockBox(t);return}
+ const c=byId(sel.id);if(!c){sel=null;return rProps()}
+ if(!canEd(c)){props.innerHTML=`<strong>${NAME[c.type]}${c.type.startsWith('cyl')?' '+c.p.name:''}</strong><span class="mut">Pièce fournie par le professeur (verrouillée).</span>`;return}
+ const S=(f,lab,opts,v)=>`<label>${lab}<select data-f="${f}">${opts.map(([a,b])=>`<option value="${a}" ${a===v?'selected':''}>${b}</option>`).join('')}</select></label>`,
+  Rg=(f,lab,u,mi,ma,st,v)=>`<label>${lab} : <output>${v} ${u}</output><input type="range" data-f="${f}" data-u="${u}" min="${mi}" max="${ma}" step="${st}" value="${v}"></label>`;
+ let h=`<strong>${NAME[c.type]}${c.type==='v'?' '+c.p.w:''}</strong>`;
+ if(c.type.startsWith('cyl'))h+=S('name','Repère',['A','B','C','D'].map(x=>[x,x]),c.p.name)+Rg('t','Durée de course','s',.2,5,.1,c.p.t);
+ if(c.type==='rd')h+=Rg('reg','Ouverture','%',3,100,1,c.p.reg)+`<label class="ck"><input type="checkbox" data-f="inv" ${c.p.inv?'checked':''}> Freiner le sens 1 → 2</label>`;
+ if(c.type==='src')h+=Rg('bar','Pression','bar',1,10,.5,c.p.bar);
+ if(c.type==='v'){h+=S('w','Type',[['3/2','3/2 normalement fermé'],['5/2','5/2']],c.p.w);
+  ['L','R'].forEach(sd=>{const a=c.p[sd],opts=Object.entries(ACT).filter(([k])=>sd==='R'||k!=='ressort');h+=S(sd+'.t',sd==='L'?'Commande (gauche)':'Retour (droite)',opts,a.t);
+   if(a.t==='bob')h+=S(sd+'.n','Bobine',LIST.Y.map(x=>[x,x]),a.n);if(a.t==='galet')h+=S(sd+'.n','Capteur',CAPS.map(x=>[x,x]),a.n)})}
+ props.innerHTML=h+'<button data-x="del">Supprimer</button>'+lockBox(c)}
+props.addEventListener('input',e=>{const el=e.target,f=el.dataset.f;if(!f||!sel)return;if(f==='lock'){pushU();const o=sel.k==='t'?doc.tubes[sel.i]:byId(sel.id);if(el.checked)o.lock=true;else delete o.lock;save();rPneu();return}const c=byId(sel.id);if(!c)return;
+ const v=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;pushU(c.id+f);
+ if(f.includes('.')){const [s,k]=f.split('.');c.p[s][k]=v;if(k==='t')c.p[s].n=v==='bob'?(s==='L'?'Y1':'Y2'):v==='galet'?(s==='L'?'a1':'a0'):''}else c.p[f]=v;
+ if(el.type==='range')el.previousElementSibling.textContent=v+' '+el.dataset.u;
+ clean();save();rPneu();rCh();if(el.tagName==='SELECT')rProps()});
+props.addEventListener('click',e=>{if(e.target.dataset.x==='del')delSel()});
+function delSel(){if(!sel)return;if(sel.k==='t'?!canEd(doc.tubes[sel.i]):!canEd(byId(sel.id))){$('#msg').textContent='Élément fourni par le professeur : il ne peut pas être supprimé.';return}pushU();if(sel.k==='t')doc.tubes.splice(sel.i,1);else{doc.comps=doc.comps.filter(c=>c.id!==sel.id);clean()}sel=null;save();render()}
+
+/* ---------- Interaction schéma pneumatique ---------- */
+function toW(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function portTap(key){if(!pending)pending=key;else if(pending===key)pending=null;else{if(!doc.tubes.some(t=>(t.a===pending&&t.b===key)||(t.a===key&&t.b===pending))){pushU();doc.tubes.push({a:pending,b:key});save()}pending=null}rPneu();rMsg()}
+svg.addEventListener('pointerdown',e=>{const pt=toW(e),T=s=>e.target.closest(s),tp=T('[data-port]'),ta=T('[data-act]'),tc=T('[data-comp]'),tt=T('[data-tube]');
+ if(tp){portTap(tp.dataset.port);return}
+ if(ta&&sim.run){const [id,sd]=ta.dataset.act.split(':'),c=byId(id),key=id+':'+sd;if(c.p[sd].t==='bp')sim.held.add(key);else sim.lev.has(key)?sim.lev.delete(key):sim.lev.add(key);return}
+ if(tc){const c=byId(tc.dataset.comp);sel={k:'c',id:c.id};pending=null;if(!sim.run&&canEd(c)){drag={c,dx:pt.x-c.x,dy:pt.y-c.y,m:false};svg.setPointerCapture(e.pointerId)}rPneu();rProps();rMsg();return}
+ if(tt){sel={k:'t',i:+tt.dataset.tube};pending=null;rPneu();rProps();rMsg();return}
+ if(sel||pending){sel=null;pending=null;rPneu();rProps();rMsg()}
+ pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointermove',e=>{if(drag){const pt=toW(e),nx=Math.round((pt.x-drag.dx)/10)*10,ny=Math.round((pt.y-drag.dy)/10)*10;if(nx!==drag.c.x||ny!==drag.c.y){if(!drag.m){pushU();drag.m=true}drag.c.x=nx;drag.c.y=ny;rPneu()}}
+ else if(pan){const k=view.w/svg.clientWidth;view.x=pan.vx-(e.clientX-pan.x)*k;view.y=pan.vy-(e.clientY-pan.y)*k;rPneu()}});
+const up=()=>{if(drag&&drag.m)save();drag=null;pan=null;sim.held.clear();sim.pressed.clear()};
+svg.addEventListener('pointerup',up);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+function zoom(f,cx,cy){cx=cx??view.x+view.w/2;cy=cy??view.y+view.h/2;view.x=cx-(cx-view.x)*f;view.y=cy-(cy-view.y)*f;view.w*=f;view.h*=f;rPneu()}
+svg.addEventListener('wheel',e=>{e.preventDefault();const p=toW(e);zoom(e.deltaY>0?1.12:1/1.12,p.x,p.y)},{passive:false});
+$('#zi').onclick=()=>zoom(1/1.25);$('#zo').onclick=()=>zoom(1.25);$('#zf').onclick=()=>{fit();rPneu()};
+function fit(){const a=(svg.clientHeight||500)/(svg.clientWidth||800);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;doc.comps.forEach(c=>{const B=BBOX[c.type];x0=Math.min(x0,c.x+B[0]);y0=Math.min(y0,c.y+B[1]);x1=Math.max(x1,c.x+B[0]+B[2]);y1=Math.max(y1,c.y+B[1]+B[3])});
+ if(x0>x1){x0=0;y0=0;x1=600;y1=400}x0-=30;y0-=30;x1+=30;y1+=30;const w=Math.max(x1-x0,(y1-y0)/a,320),h=w*a;view={x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h}}
+new ResizeObserver(()=>{view.h=view.w*((svg.clientHeight||500)/(svg.clientWidth||800));rPneu();rCh()}).observe(svg);
+
+/* ---------- Palette ---------- */
+const PAL=[['src','Source de pression'],['v32','Distributeur 3/2'],['v52','Distributeur 5/2'],['gal','Capteur à galet 3/2'],['cyl1','Vérin simple effet'],['cyl2','Vérin double effet'],['rd','Réducteur de débit'],['exh','Échappement'],['man','Manomètre']];
+function rPal(){const L=mode==='eleve'&&cur?PAL.filter(([k])=>(cur.palette||[]).includes(k)):PAL;$('#pal').innerHTML=L.length?L.map(([k,l])=>`<button data-p="${k}">${l}</button>`).join(''):'<span class="mut" style="padding:10px 0">Tous les composants sont déjà placés : reliez-les.</span>'}
+rPal();
+$('#pal').onclick=e=>{const k=e.target.dataset.p;if(!k)return;pushU();const type=k[0]==='v'||k==='gal'?'v':k,p=def(type);
+ if(k==='v52')Object.assign(p,{w:'5/2',L:{t:'bob',n:'Y1'},R:{t:'ressort',n:''}});if(k==='gal')p.L={t:'galet',n:'a1'};
+ if(type.startsWith('cyl')){const used=doc.comps.filter(c=>c.type.startsWith('cyl')).map(c=>c.p.name);p.name=['A','B','C','D'].find(n=>!used.includes(n))||'A'}
+ const B=BBOX[type],c={id:'c'+doc.nid++,type,x:Math.round((view.x+view.w/2-B[2]/2)/10)*10,y:Math.round((view.y+view.h/2-B[3]/2)/10)*10,p};doc.comps.push(c);sel={k:'c',id:c.id};save();render()};
+
+/* ---------- Interaction schéma électrique ---------- */
+const sheet=$('#sheet'),card=$('#card');
+function open(h,bind){card.innerHTML=h;sheet.classList.add('on');bind&&bind()}
+function close(){sheet.classList.remove('on');rLad();rPup();rCh()}
+sheet.addEventListener('pointerdown',e=>{if(e.target===sheet)close()});
+const opt=(arr,v)=>arr.map(([a,b])=>`<option value="${a}" ${a===v?'selected':''}>${b}</option>`).join('');
+function editC(i,j,m){const s=doc.rungs[i].slots[j],c=s[m];
+ open(`<h3>Contact ${c.n} — ligne ${i+1}</h3><label>Type<select id="fT">${opt(Object.entries(CT),c.t)}</select></label><label>Repère<select id="fN">${opt(LIST[c.t].map(x=>[x,x]),c.n)}</select></label><label class="ck"><input type="checkbox" id="fF" ${c.nf?'checked':''}> Contact à ouverture (NF)</label><div class="row">${m==='c'?`<button id="fP">${s.p?'Retirer le contact en parallèle':'Ajouter un contact en parallèle'}</button>`:''}<button id="fD">Supprimer ce contact</button><button id="fOK" class="pri">Fermer</button></div>`,()=>{
+ $('#fT').onchange=e=>{pushU();c.t=e.target.value;c.n=LIST[c.t][0];save();editC(i,j,m);rLad()};
+ $('#fN').onchange=e=>{pushU();c.n=e.target.value;save();rLad()};
+ $('#fF').onchange=e=>{pushU();c.nf=e.target.checked;save();rLad()};
+ if($('#fP'))$('#fP').onclick=()=>{pushU();s.p=s.p?null:{t:'K',n:'K1',nf:false};save();close()};
+ $('#fD').onclick=()=>{pushU();const r=doc.rungs[i];if(m==='p')s.p=null;else if(s.p){s.c=s.p;s.p=null}else r.slots.splice(j,1);save();close()};
+ $('#fOK').onclick=close})}
+function editO(i){const o=doc.rungs[i].out;
+ open(`<h3>Sortie — ligne ${i+1}</h3><label>Type<select id="fT">${opt(Object.entries(OT),o.t)}</select></label><label>Repère<select id="fN">${opt(LIST[o.t].map(x=>[x,x]),o.n)}</select></label>${mode==='prof'?`<label class="ck"><input type="checkbox" id="fL" ${doc.rungs[i].lock?'checked':''}> Ligne fournie à l'élève (verrouillée)</label>`:''}<div class="row"><button id="fD">Supprimer la ligne</button><button id="fOK" class="pri">Fermer</button></div>`,()=>{
+ $('#fT').onchange=e=>{pushU();o.t=e.target.value;o.n=LIST[o.t][0];save();editO(i);rLad()};
+ $('#fN').onchange=e=>{pushU();o.n=e.target.value;save();rLad()};
+ if($('#fL'))$('#fL').onchange=e=>{pushU();if(e.target.checked)doc.rungs[i].lock=true;else delete doc.rungs[i].lock;save();rLad()};
+ $('#fD').onclick=()=>{pushU();doc.rungs.splice(i,1);save();close()};$('#fOK').onclick=close})}
+lad.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-lc],[data-lo],[data-la],[data-ld]');if(!g)return;const D=g.dataset;
+ if(D.lc){const [i,j,m]=D.lc.split(':'),c=doc.rungs[+i].slots[+j][m];if(sim.run){if(c.t==='S')sim.pressed.add(c.n);else if(c.t==='I')sim.sw.has(c.n)?sim.sw.delete(c.n):sim.sw.add(c.n);return}if(!canEd(doc.rungs[+i]))return;e.preventDefault();editC(+i,+j,m);return}
+ if(sim.run)return;const rr=doc.rungs[+(D.lo||D.la||D.ld)];if(rr&&!canEd(rr))return;e.preventDefault();
+ if(D.lo)editO(+D.lo);
+ if(D.la){pushU();doc.rungs[+D.la].slots.push({c:ct('S','S1'),p:null});save();rLad();rPup()}
+ if(D.ld){pushU();doc.rungs.splice(+D.ld,1);save();rLad();rPup()}});
+$('#addR').onclick=()=>{pushU();doc.rungs.push({slots:[{c:ct('S','S1'),p:null}],out:{t:'Y',n:'Y1'}});save();rLad();rPup();rCh()};
+$('#pup').addEventListener('pointerdown',e=>{const n=e.target.closest('[data-pb]')?.dataset.pb;if(!n)return;if(!sim.run){$('#msg').textContent='Lancez la simulation pour utiliser le pupitre.';return}if(n[0]==='I')sim.sw.has(n)?sim.sw.delete(n):sim.sw.add(n);else sim.pressed.add(n);rPup()});
+
+/* ---------- Barre d'outils ---------- */
+const runB=$('#run');
+runB.onclick=()=>{sim.run=!sim.run;runB.textContent=sim.run?'Arrêter':'Simuler';runB.classList.toggle('on',sim.run);pending=null;if(sim.run){last=0;requestAnimationFrame(loop)}render()};
+$('#rst').onclick=()=>{reset();render()};
+$('#und').onclick=()=>{if(!undo.length)return;doc=JSON.parse(undo.pop());sel=null;pending=null;clean();save();render()};
+$('#spd').onchange=e=>sim.k=+e.target.value;
+$('#exs').innerHTML='<option value="">Exemples…</option>'+EX.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
+$('#exs').onchange=e=>{const i=e.target.value;if(i==='')return;pushU();doc=EX[+i][1]();sel=null;pending=null;reset();clean();save();fit();render();e.target.value=''};
+$('#exp').onclick=()=>open(`<h3>Exporter le schéma</h3><p class="mut" style="margin:0">Copiez ce texte et gardez-le dans un fichier ou envoyez-le aux élèves ; ils le colleront dans Importer.</p><textarea id="tx" readonly>${JSON.stringify(doc).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea><div class="row"><button id="cpy" class="pri">Copier</button><button id="fOK">Fermer</button></div>`,()=>{$('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(doc));$('#cpy').textContent='Copié'}catch(e){$('#tx').select();$('#cpy').textContent='Sélectionné : faites Copier'}};$('#fOK').onclick=close});
+$('#imp').onclick=()=>open(`<h3>Importer un schéma</h3><textarea id="tx" placeholder="Collez ici le texte exporté"></textarea><p id="er" class="mut" style="margin:0"></p><div class="row"><button id="ld" class="pri">Charger</button><button id="fOK">Fermer</button></div>`,()=>{$('#ld').onclick=()=>{try{const d=JSON.parse($('#tx').value);if(!Array.isArray(d.comps)||!Array.isArray(d.tubes))throw 0;pushU();doc=d;sel=null;reset();clean();save();fit();close();render()}catch(e){$('#er').textContent='Texte non reconnu : vérifiez que tout le texte exporté a été collé.'}};$('#fOK').onclick=close});
+addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!sheet.classList.contains('on'))delSel();if(e.key==='Escape'&&sheet.classList.contains('on'))close()});
+
+/* ---------- Onglets ---------- */
+let tab='pP';const wide=()=>matchMedia('(min-width:1000px)').matches;
+document.querySelector('.tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('.pn').forEach(p=>p.classList.toggle('on',p.id===t));if(t==='pP')requestAnimationFrame(rPneu);if(t==='pC')requestAnimationFrame(rCh)};
+
+/* ---------- Exercices : vérification automatique ---------- */
+const cylByName=n=>doc.comps.find(c=>c.type.startsWith('cyl')&&c.p.name===n);
+function actDesc(st){const n=st.n||'',v=n.startsWith('v:'),t=v?'le bouton du distributeur':n;return({pulse:'impulsion sur '+t,hold:'appui maintenu sur '+t,on:(v?'levier basculé':'fermeture de '+n),off:(v?'levier ramené':'ouverture de '+n)})[st.a]||'sans action'}
+function verify(d,tests){const D=doc,bk={...sim};['K','Y','H','pressed','sw','held','lev'].forEach(k=>bk[k]=new Set(sim[k]));const bc={...sim.cyl},bv={...sim.vpos};
+ doc=cp(d);clean();reset();let out={ok:true,msg:''},leak=false;
+ try{const dt=.02;
+  for(let i=0;i<tests.length&&out.ok;i++){const st=tests[i],key=(st.n||'').replace(/^v:/,''),isV=(st.n||'').startsWith('v:');
+   if(st.a==='on')(isV?sim.lev:sim.sw).add(key);if(st.a==='off')(isV?sim.lev:sim.sw).delete(key);
+   const cyls=doc.comps.filter(c=>c.type.startsWith('cyl')),cnt={},t0={},dur={};let t=0;
+   while(t<(st.w||1)){const press=st.a==='hold'||(st.a==='pulse'&&t<.3);const set=isV?sim.held:sim.pressed;press?set.add(key):set.delete(key);
+    const prev=cyls.map(c=>sim.cyl[c.id]||0);step(dt);t+=dt;if(sim.leak)leak=true;
+    cyls.forEach((c,j)=>{const a=prev[j],b=sim.cyl[c.id]||0,n=c.p.name;
+     if(a<.995&&b>=.995)cnt[n]=(cnt[n]||0)+1;
+     if((a<=.005||a>=.995)&&b>.005&&b<.995)t0[n]=t;
+     if(t0[n]!=null&&((a<.995&&b>=.995)||(a>.005&&b<=.005))){(dur[n]=dur[n]||[]).push(t-t0[n]);t0[n]=null}})}
+   sim.held.clear();sim.pressed.clear();
+   const fail=m=>{out={ok:false,msg:`Étape ${i+1} (${actDesc(st)}, puis ${st.w||1} s) : ${m}`+(st.hint?`\nIndice : ${st.hint}`:'')}};
+   for(const [n,v] of Object.entries(st.exp||{})){const c=cylByName(n);if(!c){fail(`le vérin ${n} est introuvable.`);break}const p=sim.cyl[c.id]||0,etat=p>=.995?'sorti':p<=.005?'rentré':'à mi-course';if((v?p<.995:p>.005)&&out.ok){fail(`le vérin ${n} devrait être ${v?'sorti':'rentré'}, il est ${etat}.`);break}}
+   if(out.ok)for(const [n,v] of Object.entries(st.cnt||{}))if((cnt[n]||0)<v){fail(`le vérin ${n} devrait sortir au moins ${v} fois, il est sorti ${cnt[n]||0} fois.`);break}
+   if(out.ok)for(const n of st.zero||[])if(cnt[n]){fail(`le vérin ${n} ne devrait plus sortir, il est sorti ${cnt[n]} fois.`);break}
+   if(out.ok)for(const [n,v] of Object.entries(st.minT||{})){const L=dur[n]||[];const m=L.length?Math.min(...L):null;if(m!==null&&m<v){fail(`la course du vérin ${n} dure ${m.toFixed(1)} s, elle devrait durer au moins ${v} s.`);break}}
+  }
+  if(out.ok)out.msg='Bravo : le fonctionnement attendu est obtenu.';
+  if(!out.ok&&leak)out.msg+='\nAttention : une conduite relie directement l’alimentation à l’échappement (fuite).';
+ }catch(e){out={ok:false,msg:'Le schéma ne peut pas être vérifié : '+e.message}}
+ doc=D;Object.assign(sim,bk);sim.cyl=bc;sim.vpos=bv;return out}
+
+/* ---------- Exercices : affichage ---------- */
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+function baseOf(ex){const d=cp(ex.solution);d.comps=d.comps.filter(c=>c.lock);const ids=new Set(d.comps.map(c=>c.id));d.tubes=d.tubes.filter(t=>t.lock&&ids.has(t.a.split(':')[0])&&ids.has(t.b.split(':')[0]));d.rungs=(d.rungs||[]).filter(r=>r.lock);return d}
+let QA={};
+function rEx(){const b=$('#exb');$('#exs').hidden=mode==='eleve';$('#imp').hidden=mode==='eleve';$('#bProf').textContent=mode==='prof'?'Quitter le mode prof':'Professeur';
+ if(mode==='libre'){b.hidden=true;rPal();return}b.hidden=false;rPal();
+ const B=(id,l,c)=>`<button id="${id}"${c?' class="pri"':''}>${l}</button>`;
+ if(mode==='prof'&&!cur){$('#exN').textContent='Mode professeur';$('#exT').textContent='Créer ou modifier un exercice';$('#exC').textContent='Construisez le montage complet (la solution), cochez « Fourni à l’élève » sur les pièces, tuyaux et lignes que l’élève reçoit, puis créez l’exercice. Ouvrez « Exercices » pour modifier un exercice existant.';
+  $('#exBt').innerHTML=B('xNew','Créer un exercice avec ce schéma',1)+B('xPin','Changer le code')+B('xSave','Enregistrer sur GitHub');$('#exR').hidden=true;$('#exQ').innerHTML='';bindEx();return}
+ $('#exN').textContent=(mode==='prof'?'Modification — ':'Exercice — ')+(cur.niveau||'');$('#exT').textContent=cur.titre;$('#exC').textContent=cur.consigne||'';
+ $('#exBt').innerHTML=mode==='prof'?B('xPar','Paramètres et vérification',1)+B('xTest','Tester la vérification')+B('xLockAll','Tout verrouiller')+B('xSave','Enregistrer sur GitHub')+B('xQuit','Fermer l’exercice'):B('xVer','Vérifier',1)+B('xRes','Recommencer')+B('xQuit','Quitter l’exercice');
+ const Q=cur.questions||[];$('#exQ').innerHTML=mode==='eleve'&&Q.length?`<div class="qq"><strong>Questions</strong>${Q.map((q,i)=>`<fieldset data-q="${i}"><legend>${i+1}. ${esc(q.q)}</legend>${q.ch.map((c,k)=>`<label><input type="radio" name="q${i}" value="${k}" ${QA[i]===k?'checked':''}> ${esc(c)}</label>`).join('')}<p class="qf" id="qf${i}"></p></fieldset>`).join('')}</div>`:'';
+ bindEx()}
+function showRes(r){const e=$('#exR');e.hidden=false;e.className='res'+(r.ok?' ok':'');e.textContent=r.msg}
+function bindEx(){const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
+ on('xVer',()=>{if(sim.run)runB.click();const r=verify(doc,cur.tests||[]);const Q=cur.questions||[];if(r.ok&&Q.length&&Q.some((q,i)=>QA[i]!==q.ok))r.msg+=' Il reste à répondre correctement aux questions.';showRes(r)});
+ on('xRes',()=>{pushU();doc=baseOf(cur);clean();reset();save();sel=null;fit();render();$('#exR').hidden=true});
+ on('xQuit',()=>{if(sim.run)runB.click();if(mode==='eleve')mode='libre';cur=null;loadLibre()});
+ on('xTest',()=>{if(sim.run)runB.click();showRes(verify(doc,cur.tests||[]))});
+ on('xLockAll',()=>{pushU();doc.comps.forEach(c=>c.lock=true);doc.tubes.forEach(t=>t.lock=true);doc.rungs.forEach(r=>r.lock=true);save();render()});
+ on('xPar',()=>editEx());on('xNew',()=>newEx());on('xPin',()=>pinChange());on('xSave',()=>ghSave());
+ const q=$('#exQ');q.onchange=e=>{const f=e.target.closest('[data-q]');if(!f)return;const i=+f.dataset.q,k=+e.target.value,Qi=cur.questions[i];QA[i]=k;const m=$('#qf'+i);const ok=k===Qi.ok;m.className='qf '+(ok?'ok':'ko');m.textContent=(ok?'Juste. ':'Pas tout à fait. ')+(ok||!Qi.ex?(Qi.ex||''):'Relisez la consigne et observez la simulation.')}}
+function openEx(ex){if(sim.run)runB.click();cur=ex;QA={};let d=null;
+ if(mode==='prof')d=cp(ex.solution);else{mode='eleve';try{d=JSON.parse(ls.get(KEY+':ex:'+ex.id))}catch(e){}if(!d||!Array.isArray(d.comps))d=baseOf(ex)}
+ undo=[];doc=d;clean();reset();sel=null;pending=null;close();fit();render();rEx();scrollTo(0,0)}
+function loadLibre(){let x=null;try{x=JSON.parse(ls.get(KEY))}catch(e){}doc=x&&Array.isArray(x.comps)?x:EX[2][1]();undo=[];clean();reset();sel=null;fit();render();rEx()}
+function exList(){const L=DATA.exercices;const g={};L.forEach((e,i)=>{(g[e.niveau||'Autres']=g[e.niveau||'Autres']||[]).push(i)});
+ open(`<h3>${mode==='prof'?'Modifier un exercice':'Exercices'}</h3>${L.length?Object.entries(g).map(([n,ix])=>`<strong>${esc(n)}</strong><div class="exl">${ix.map(i=>`<button data-e="${i}"><span>${esc(L[i].titre)}</span><small>${esc((L[i].consigne||'').slice(0,110))}…</small></button>`).join('')}</div>`).join(''):'<p class="mut">Aucun exercice pour le moment.</p>'}<div class="row">${mode!=='libre'?'<button id="eLib">Revenir au mode libre</button>':''}<button id="fOK" class="pri">Fermer</button></div>`,()=>{
+ card.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openEx(L[+b.dataset.e]));$('#fOK').onclick=close;
+ if($('#eLib'))$('#eLib').onclick=()=>{close();if(sim.run)runB.click();mode=mode==='prof'?'prof':'libre';cur=null;loadLibre()}})}
+$('#bEx').onclick=exList;
+
+/* ---------- Mode professeur ---------- */
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('pneu:'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const DEFPIN='2026';
+$('#bProf').onclick=()=>{if(mode==='prof'){if(sim.run)runB.click();mode='libre';cur=null;try{sessionStorage.removeItem('pneu-prof')}catch(e){}loadLibre();return}
+ open(`<h3>Mode professeur</h3><label>Code<input type="password" id="pp" inputmode="numeric" autocomplete="off"></label><p id="pm" class="mut" style="margin:0"></p><div class="row"><button id="po" class="pri">Entrer</button><button id="fOK">Fermer</button></div>`,()=>{
+ const go=async()=>{const h=await sha($('#pp').value.trim());if(h===(DATA.pin||await sha(DEFPIN))){try{sessionStorage.setItem('pneu-prof','1')}catch(e){}close();enterProf()}else $('#pm').textContent='Code incorrect.'};
+ $('#po').onclick=go;$('#pp').onkeydown=e=>{if(e.key==='Enter')go()};$('#fOK').onclick=close;setTimeout(()=>$('#pp').focus(),50)})};
+function enterProf(){if(sim.run)runB.click();mode='prof';cur=null;loadLibre()}
+function pinChange(){open(`<h3>Changer le code professeur</h3><label>Nouveau code<input type="password" id="pp" autocomplete="off"></label><p class="mut" style="margin:0">Le nouveau code s’applique après « Enregistrer sur GitHub ».</p><div class="row"><button id="po" class="pri">Valider</button><button id="fOK">Fermer</button></div>`,()=>{
+ $('#po').onclick=async()=>{const v=$('#pp').value.trim();if(v.length<4)return;DATA.pin=await sha(v);draftEx();close()};$('#fOK').onclick=close})}
+function draftEx(){ls.set('pneu-ex-brouillon',JSON.stringify(DATA))}
+function syncCur(){if(mode==='prof'&&cur){cur.solution=cp(doc);draftEx()}}
+function newEx(){const ex={id:'ex'+Date.now().toString(36),titre:'Nouvel exercice',niveau:'1re STI2D',consigne:'',palette:[],questions:[],tests:[{a:'',w:2,exp:{}}],solution:cp(doc)};DATA.exercices.push(ex);cur=ex;draftEx();rEx();editEx()}
+function cylNames(){return doc.comps.filter(c=>c.type.startsWith('cyl')).map(c=>c.p.name)}
+function targets(){const {b}=ladNames(),v=doc.comps.filter(c=>c.type==='v').flatMap(c=>['L','R'].filter(s=>c.p[s].t==='bp'||c.p[s].t==='levier').map(s=>['v:'+c.id+':'+s,`Distributeur ${c.p.w} (${c.id}, ${s==='L'?'gauche':'droite'})`]));return[...b.map(n=>[n,n]),...v]}
+function editEx(){const ex=cur;syncCur();const N=cylNames(),T=targets();
+ const stepH=(st,i)=>`<div class="stp" data-s="${i}"><strong>Étape ${i+1}</strong><div class="g"><label>Action<select data-k="a">${opt([['','Aucune (attendre)'],['pulse','Impulsion'],['hold','Appui maintenu'],['on','Fermer / basculer'],['off','Ouvrir / ramener']],st.a||'')}</select></label><label>Sur<select data-k="n">${opt([['','—'],...T],st.n||'')}</select></label><label>Durée (s)<input type="number" data-k="w" min="0.5" step="0.5" value="${st.w||2}"></label></div>
+ ${N.map(n=>`<div class="g"><label>Vérin ${n} à la fin<select data-k="exp.${n}">${opt([['','indifférent'],['1','sorti'],['0','rentré']],st.exp&&n in st.exp?String(st.exp[n]):'')}</select></label><label>Sorties min.<input type="number" data-k="cnt.${n}" min="0" step="1" value="${(st.cnt||{})[n]||''}"></label><label>Course min. (s)<input type="number" data-k="minT.${n}" min="0" step="0.5" value="${(st.minT||{})[n]||''}"></label><label class="ck"><input type="checkbox" data-k="zero.${n}" ${(st.zero||[]).includes(n)?'checked':''}> Ne doit pas sortir</label></div>`).join('')}
+ <label>Indice affiché en cas d’erreur<input type="text" data-k="hint" value="${esc(st.hint||'')}"></label><div class="row"><button data-x="up">Monter</button><button data-x="del">Supprimer l’étape</button></div></div>`;
+ const qH=(q,i)=>`<div class="stp" data-q="${i}"><strong>Question ${i+1}</strong><label>Énoncé<input type="text" data-k="q" value="${esc(q.q)}"></label><label>Choix (un par ligne)<textarea class="t" data-k="ch">${esc(q.ch.join('\n'))}</textarea></label><label>Bonne réponse<select data-k="ok">${opt(q.ch.map((c,k)=>[String(k),c||'(vide)']),String(q.ok))}</select></label><label>Explication<input type="text" data-k="ex" value="${esc(q.ex||'')}"></label><div class="row"><button data-x="delq">Supprimer la question</button></div></div>`;
+ open(`<h3>Paramètres de l’exercice</h3>
+ <label>Titre<input type="text" id="eT" value="${esc(ex.titre)}"></label>
+ <label>Niveau<select id="eN">${opt(['1re STI2D','Tle STI2D','Sciences de l’ingénieur'].map(x=>[x,x]),ex.niveau)}</select></label>
+ <label>Consigne pour l’élève<textarea class="t" id="eC">${esc(ex.consigne)}</textarea></label>
+ <div><strong>Composants que l’élève peut ajouter</strong><div class="chips">${PAL.map(([k,l])=>`<label><input type="checkbox" data-pal="${k}" ${(ex.palette||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</div></div>
+ <strong>Vérification automatique</strong><p class="mut" style="margin:0">Les étapes s’enchaînent depuis l’état de repos ; la vérification teste le schéma de l’élève.</p>
+ <div id="eS" style="display:grid;gap:8px">${(ex.tests||[]).map(stepH).join('')}</div><div class="row"><button id="eAS">Ajouter une étape</button></div>
+ <strong>Questions</strong><div id="eQ" style="display:grid;gap:8px">${(ex.questions||[]).map(qH).join('')}</div><div class="row"><button id="eAQ">Ajouter une question</button></div>
+ <div class="row"><button id="eDel">Supprimer l’exercice</button><button id="fOK" class="pri">Fermer</button></div>`,()=>{
+ const up=()=>{draftEx();rEx()};
+ $('#eT').oninput=e=>{ex.titre=e.target.value;up()};$('#eN').onchange=e=>{ex.niveau=e.target.value;up()};$('#eC').oninput=e=>{ex.consigne=e.target.value;up()};
+ card.querySelectorAll('[data-pal]').forEach(c=>c.onchange=()=>{ex.palette=[...card.querySelectorAll('[data-pal]:checked')].map(x=>x.dataset.pal);up()});
+ $('#eS').oninput=$('#eS').onchange=e=>{const el=e.target,b=el.closest('[data-s]'),k=el.dataset.k;if(!b||!k)return;const st=ex.tests[+b.dataset.s];
+  if(k.includes('.')){const [g,n]=k.split('.');if(g==='zero'){st.zero=(st.zero||[]).filter(x=>x!==n);if(el.checked)st.zero.push(n)}else{st[g]=st[g]||{};if(el.value==='')delete st[g][n];else st[g][n]=+el.value}}
+  else st[k]=k==='w'?+el.value:el.value;draftEx()};
+ $('#eS').onclick=e=>{const x=e.target.dataset.x,b=e.target.closest('[data-s]');if(!x||!b)return;const i=+b.dataset.s;if(x==='del')ex.tests.splice(i,1);if(x==='up'&&i>0)ex.tests.splice(i-1,0,ex.tests.splice(i,1)[0]);draftEx();editEx()};
+ $('#eAS').onclick=()=>{ex.tests.push({a:'',w:2,exp:{}});draftEx();editEx()};
+ $('#eQ').oninput=$('#eQ').onchange=e=>{const el=e.target,b=el.closest('[data-q]'),k=el.dataset.k;if(!b||!k)return;const q=ex.questions[+b.dataset.q];if(k==='ch'){q.ch=el.value.split('\n');if(e.type==='change')editEx()}else if(k==='ok')q.ok=+el.value;else q[k]=el.value;draftEx()};
+ $('#eQ').onclick=e=>{if(e.target.dataset.x!=='delq')return;ex.questions.splice(+e.target.closest('[data-q]').dataset.q,1);draftEx();editEx()};
+ $('#eAQ').onclick=()=>{ex.questions=ex.questions||[];ex.questions.push({q:'',ch:['',''],ok:0,ex:''});draftEx();editEx()};
+ $('#eDel').onclick=()=>{const b=$('#eDel');if(b.dataset.c){DATA.exercices=DATA.exercices.filter(x=>x!==ex);cur=null;draftEx();close();loadLibre()}else{b.dataset.c=1;b.textContent='Confirmer la suppression'}};
+ $('#fOK').onclick=close})}
+const REPO='mike8999/simulateur_pneumatique',KT='pneu-gh-token';
+function ghSave(){syncCur();const tok=ls.get(KT);
+ if(!tok)return open(`<h3>Enregistrer sur GitHub</h3><p style="margin:0">Collez votre clé GitHub (elle reste dans ce navigateur).</p><label>Clé<input type="password" id="tk" autocomplete="off" placeholder="github_pat_…"></label>
+ <details><summary>Obtenir la clé (une seule fois)</summary><ol><li>Ouvrez <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Fine-grained token</a>.</li><li>Nom : « Pneumatique » ; expiration : 1 an.</li><li>Repository access : <b>Only select repositories</b> → <b>simulateur_pneumatique</b>.</li><li>Permissions → Repository → <b>Contents : Read and write</b>.</li><li>Generate token, copiez-le ici.</li></ol></details>
+ <p id="tm" class="mut" style="margin:0"></p><div class="row"><button id="to" class="pri">Valider</button><button id="fOK">Fermer</button></div>`,()=>{$('#fOK').onclick=close;$('#to').onclick=()=>{const v=$('#tk').value.trim();if(v){ls.set(KT,v);close();ghSave()}}});
+ open(`<h3>Enregistrer sur GitHub</h3><p id="tm" style="margin:0">Envoi en cours…</p><div class="row"><button id="fOK" class="pri">Fermer</button></div>`,async()=>{$('#fOK').onclick=close;
+  const H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'},U=`https://api.github.com/repos/${REPO}/contents/exercices.json`;
+  try{const g=await fetch(U,{headers:H,cache:'no-store'});const j=g.ok?await g.json():{};const body={message:'Exercices pneumatique : mise à jour',content:btoa(unescape(encodeURIComponent(JSON.stringify(DATA,null,1)))),sha:j.sha};
+   const r=await fetch(U,{method:'PUT',headers:H,body:JSON.stringify(body)});if(r.status===401||r.status===403){ls.del(KT);throw new Error('clé refusée : recommencez avec une nouvelle clé')}if(!r.ok)throw new Error('erreur '+r.status);
+   ls.del('pneu-ex-brouillon');$('#tm').textContent='Enregistré. Les élèves verront les changements d’ici une à deux minutes.'}
+  catch(e){$('#tm').textContent='Échec de l’enregistrement : '+e.message+'. Les modifications restent gardées dans ce navigateur.'}})}
+
+/* ---------- Boîte à idées ---------- */
+const URL_F='https://script.google.com/macros/s/AKfycbzkqVckxWUX7U0-N3jYDYBlzo8NrlNsu9Tr5Q6RstTXHZv7_47-BfyLUKTN2evw_HzA/exec';
+let brou='';
+$('#bIdee').onclick=()=>open(`<h3>Boîte à idées</h3><p style="margin:0">Une idée, un bug, quelque chose de pas pratique ? C’est anonyme.</p><div class="chips">${[['Ergonomie','Plus pratique'],['Fonctionnalité','Nouvelle idée'],['Bug','Erreur / bug'],['Autre','Autre']].map(([v,l],i)=>`<label><input type="radio" name="ity" value="${v}" ${i===1?'checked':''}> ${l}</label>`).join('')}</div>
+ <textarea class="t" id="iTx" maxlength="600" placeholder="Mon idée : …"></textarea><input id="iSi" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px"><p id="iM" class="mut" style="margin:0"></p><div class="row"><button id="iS" class="pri">Envoyer</button><button id="fOK">Fermer</button></div>`,()=>{
+ const t=$('#iTx');t.value=brou;t.oninput=()=>brou=t.value;$('#fOK').onclick=close;
+ $('#iS').onclick=async()=>{const texte=t.value.trim();if(texte.length<5){$('#iM').textContent='Écrivez au moins quelques mots.';return}const b=$('#iS');b.disabled=true;$('#iM').textContent='Envoi…';
+  try{const r=await fetch(URL_F,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'idee',texte,type:card.querySelector('[name=ity]:checked').value,jeu:'Simulateur pneumatique',ecran:'Simulateur pneumatique — '+(cur?cur.titre:'mode libre'),site:$('#iSi').value})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw 0;brou='';t.value='';$('#iM').textContent='Merci, votre idée a bien été envoyée.'}
+  catch(e){$('#iM').textContent='Envoi impossible pour le moment, réessayez plus tard.'}b.disabled=false}})
+
+/* ---------- Démarrage ---------- */
+function start(d){let x=d&&d.doc;if(!x)try{x=JSON.parse(localStorage.getItem(KEY))}catch(e){}doc=x&&Array.isArray(x.comps)?x:EX[2][1]();clean();render();rEx();requestAnimationFrame(()=>{fit();rPneu()});
+ fetch('exercices.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{DATA=j;const b=ls.get('pneu-ex-brouillon');let pr=false;try{pr=sessionStorage.getItem('pneu-prof')==='1'}catch(e){}if(b&&pr)try{DATA=JSON.parse(b)}catch(e){}if(pr)enterProf()}).catch(()=>{$('#bEx').hidden=true})}
+window.claude?.hot?.snapshot(()=>({doc}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

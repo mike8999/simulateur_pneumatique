@@ -1,0 +1,1135 @@
+{
+ "pin": "",
+ "exercices": [
+  {
+   "id": "se-direct",
+   "niveau": "1re STI2D",
+   "titre": "Commande directe d’un vérin simple effet",
+   "consigne": "Toutes les pièces sont placées. Tracez les tuyaux pour que :\n– un appui maintenu sur le bouton du distributeur 3/2 fasse sortir la tige du vérin A ;\n– au relâchement, la tige rentre.\nLe réducteur de débit se place entre le distributeur et le vérin, orifice 2 côté vérin.",
+   "palette": [],
+   "solution": {
+    "comps": [
+     {
+      "id": "c1",
+      "type": "cyl1",
+      "x": 300,
+      "y": 60,
+      "p": {
+       "name": "A",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c2",
+      "type": "rd",
+      "x": 300,
+      "y": 180,
+      "p": {
+       "reg": 30,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c3",
+      "type": "v",
+      "x": 218,
+      "y": 300,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "bp",
+        "n": ""
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c4",
+      "type": "src",
+      "x": 290,
+      "y": 420,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     }
+    ],
+    "tubes": [
+     {
+      "a": "c1:A",
+      "b": "c2:2"
+     },
+     {
+      "a": "c2:1",
+      "b": "c3:2"
+     },
+     {
+      "a": "c3:1",
+      "b": "c4:1"
+     }
+    ],
+    "rungs": [],
+    "nid": 5
+   },
+   "tests": [
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "A": 0
+     },
+     "hint": "Sans action, le vérin doit rester rentré : l’orifice 1 du distributeur reçoit l’air de la source, l’orifice 2 va vers le vérin."
+    },
+    {
+     "a": "hold",
+     "n": "v:c3:L",
+     "w": 4,
+     "exp": {
+      "A": 1
+     },
+     "hint": "Bouton appuyé, l’air passe de 1 vers 2 : reliez la source à l’orifice 1 et l’orifice 2 au vérin (en passant par le réducteur)."
+    },
+    {
+     "a": "",
+     "w": 5,
+     "exp": {
+      "A": 0
+     },
+     "hint": "Au relâchement, le ressort du distributeur le remet au repos : la chambre du vérin se vide par 2 → 3."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Que signifie « distributeur 3/2 NF » ?",
+     "ch": [
+      "3 orifices, 2 positions, fermé au repos",
+      "3 positions, 2 orifices",
+      "2 orifices, ouvert au repos",
+      "3 orifices, 2 positions, ouvert au repos"
+     ],
+     "ok": 0,
+     "ex": "3 orifices (1, 2, 3), 2 positions ; au repos l’orifice 1 est bouché : il est normalement fermé."
+    },
+    {
+     "q": "Qu’est-ce qui fait rentrer la tige du vérin simple effet ?",
+     "ch": [
+      "L’air comprimé envoyé dans la chambre avant",
+      "Le ressort du vérin, pendant que l’air s’échappe par l’orifice 3",
+      "La gravité",
+      "Le réducteur de débit"
+     ],
+     "ok": 1,
+     "ex": "Le vérin simple effet n’a qu’une arrivée d’air : le retour est assuré par son ressort."
+    },
+    {
+     "q": "Le réducteur est monté orifice 2 côté vérin. Quelle phase est ralentie ?",
+     "ch": [
+      "La sortie de la tige",
+      "La rentrée de la tige",
+      "Les deux",
+      "Aucune"
+     ],
+     "ok": 1,
+     "ex": "Le clapet laisse passer librement de 1 vers 2 (remplissage) ; l’air qui revient du vérin (2 vers 1) est freiné : la rentrée est lente."
+    }
+   ]
+  },
+  {
+   "id": "de-bobine",
+   "niveau": "1re STI2D",
+   "titre": "Vérin double effet commandé par une bobine",
+   "consigne": "Le montage pneumatique est complet. Câblez le schéma électrique pour que :\n– tant que l’on appuie sur S1, la tige du vérin A sorte ;\n– au relâchement de S1, la tige rentre.",
+   "palette": [],
+   "solution": {
+    "comps": [
+     {
+      "id": "c1",
+      "type": "cyl2",
+      "x": 300,
+      "y": 60,
+      "p": {
+       "name": "A",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c2",
+      "type": "rd",
+      "x": 300,
+      "y": 180,
+      "p": {
+       "reg": 30,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c3",
+      "type": "rd",
+      "x": 420,
+      "y": 180,
+      "p": {
+       "reg": 30,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c4",
+      "type": "v",
+      "x": 228,
+      "y": 300,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "bob",
+        "n": "Y1"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c5",
+      "type": "src",
+      "x": 310,
+      "y": 420,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     }
+    ],
+    "tubes": [
+     {
+      "a": "c1:A",
+      "b": "c2:2",
+      "lock": true
+     },
+     {
+      "a": "c1:B",
+      "b": "c3:2",
+      "lock": true
+     },
+     {
+      "a": "c2:1",
+      "b": "c4:4",
+      "lock": true
+     },
+     {
+      "a": "c3:1",
+      "b": "c4:2",
+      "lock": true
+     },
+     {
+      "a": "c4:1",
+      "b": "c5:1",
+      "lock": true
+     }
+    ],
+    "rungs": [
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "S",
+         "n": "S1",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "Y1"
+      }
+     }
+    ],
+    "nid": 6
+   },
+   "tests": [
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "A": 0
+     },
+     "hint": "Sans appui sur S1, la bobine Y1 ne doit pas être alimentée."
+    },
+    {
+     "a": "hold",
+     "n": "S1",
+     "w": 5,
+     "exp": {
+      "A": 1
+     },
+     "hint": "Une ligne doit relier S1 (contact à fermeture) à la bobine Y1 du distributeur."
+    },
+    {
+     "a": "",
+     "w": 5,
+     "exp": {
+      "A": 0
+     },
+     "hint": "Au relâchement de S1, Y1 n’est plus alimentée et le ressort ramène le distributeur."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Bobine Y1 alimentée, quelles liaisons sont établies dans le distributeur 5/2 ?",
+     "ch": [
+      "1 → 4 et 2 → 3",
+      "1 → 2 et 4 → 5",
+      "Tous les orifices sont fermés",
+      "1 → 3"
+     ],
+     "ok": 0,
+     "ex": "En position travail, l’air va de 1 vers 4 (chambre arrière) et la chambre avant se vide par 2 → 3."
+    },
+    {
+     "q": "Pourquoi un distributeur 5/2 pour un vérin double effet ?",
+     "ch": [
+      "Les deux chambres doivent être alimentées et vidées tour à tour",
+      "Un 3/2 ne tient pas 6 bar",
+      "Pour consommer moins d’air",
+      "Parce que le vérin a un ressort"
+     ],
+     "ok": 0,
+     "ex": "Il faut deux sorties (2 et 4) et deux échappements (3 et 5)."
+    },
+    {
+     "q": "Que veut dire « monostable » pour ce distributeur ?",
+     "ch": [
+      "Il revient seul au repos grâce à son ressort",
+      "Il garde sa position sans commande",
+      "Il n’a qu’un orifice",
+      "Il ne fonctionne qu’en 24 V"
+     ],
+     "ok": 0,
+     "ex": "Une seule position stable : la position de repos imposée par le ressort."
+    }
+   ]
+  },
+  {
+   "id": "de-vitesse",
+   "niveau": "Tle STI2D",
+   "titre": "Régler la vitesse d’un vérin double effet",
+   "consigne": "Le vérin sort trop vite. Ajoutez deux réducteurs de débit unidirectionnels pour que la sortie et la rentrée de la tige durent chacune au moins 2 s.\nMontez-les en freinage à l’échappement : orifice 2 côté vérin, orifice 1 côté distributeur. Réglez leur ouverture si besoin.",
+   "palette": [
+    "rd"
+   ],
+   "solution": {
+    "comps": [
+     {
+      "id": "c1",
+      "type": "cyl2",
+      "x": 300,
+      "y": 60,
+      "p": {
+       "name": "A",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c2",
+      "type": "rd",
+      "x": 300,
+      "y": 180,
+      "p": {
+       "reg": 30,
+       "inv": false
+      }
+     },
+     {
+      "id": "c3",
+      "type": "rd",
+      "x": 420,
+      "y": 180,
+      "p": {
+       "reg": 30,
+       "inv": false
+      }
+     },
+     {
+      "id": "c4",
+      "type": "v",
+      "x": 228,
+      "y": 300,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "bob",
+        "n": "Y1"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c5",
+      "type": "src",
+      "x": 310,
+      "y": 420,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     }
+    ],
+    "tubes": [
+     {
+      "a": "c1:A",
+      "b": "c2:2"
+     },
+     {
+      "a": "c1:B",
+      "b": "c3:2"
+     },
+     {
+      "a": "c2:1",
+      "b": "c4:4"
+     },
+     {
+      "a": "c3:1",
+      "b": "c4:2"
+     },
+     {
+      "a": "c4:1",
+      "b": "c5:1",
+      "lock": true
+     }
+    ],
+    "rungs": [
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "S",
+         "n": "S1",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "Y1"
+      },
+      "lock": true
+     }
+    ],
+    "nid": 6
+   },
+   "tests": [
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "A": 0
+     }
+    },
+    {
+     "a": "hold",
+     "n": "S1",
+     "w": 8,
+     "exp": {
+      "A": 1
+     },
+     "minT": {
+      "A": 2
+     },
+     "hint": "Chaque chambre du vérin doit être reliée au distributeur à travers un réducteur (orifice 2 côté vérin). Diminuez l’ouverture si la tige va encore trop vite."
+    },
+    {
+     "a": "",
+     "w": 8,
+     "exp": {
+      "A": 0
+     },
+     "minT": {
+      "A": 2
+     },
+     "hint": "La rentrée doit aussi être freinée : vérifiez le réducteur placé sur l’orifice B du vérin."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Pourquoi freine-t-on l’air qui sort du vérin plutôt que l’air qui entre ?",
+     "ch": [
+      "Le mouvement est plus régulier, la tige est retenue par un coussin d’air",
+      "Cela consomme moins d’air",
+      "Le réducteur ne marche que dans ce sens",
+      "Pour augmenter la force du vérin"
+     ],
+     "ok": 0,
+     "ex": "Le freinage à l’échappement maintient une contre-pression : la vitesse reste stable même si la charge varie."
+    },
+    {
+     "q": "En fermant davantage le réducteur, la durée de la course…",
+     "ch": [
+      "augmente",
+      "diminue",
+      "ne change pas",
+      "s’annule"
+     ],
+     "ok": 0,
+     "ex": "Moins de débit d’échappement : la chambre se vide plus lentement, la tige va moins vite."
+    }
+   ]
+  },
+  {
+   "id": "auto-maintien",
+   "niveau": "Tle STI2D",
+   "titre": "Marche / arrêt avec auto-maintien",
+   "consigne": "Complétez la ligne 1 du schéma électrique (bobine du relais K1) pour obtenir :\n– une impulsion sur S1 (marche) fait sortir la tige, qui reste sortie après le relâchement ;\n– une impulsion sur S0 (arrêt) fait rentrer la tige.\nLes lignes K1 → Y1 et K1 → H1 sont déjà câblées.",
+   "palette": [],
+   "solution": {
+    "comps": [
+     {
+      "id": "c1",
+      "type": "cyl2",
+      "x": 300,
+      "y": 60,
+      "p": {
+       "name": "A",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c2",
+      "type": "rd",
+      "x": 300,
+      "y": 180,
+      "p": {
+       "reg": 30,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c3",
+      "type": "rd",
+      "x": 420,
+      "y": 180,
+      "p": {
+       "reg": 30,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c4",
+      "type": "v",
+      "x": 228,
+      "y": 300,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "bob",
+        "n": "Y1"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c5",
+      "type": "src",
+      "x": 310,
+      "y": 420,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     }
+    ],
+    "tubes": [
+     {
+      "a": "c1:A",
+      "b": "c2:2",
+      "lock": true
+     },
+     {
+      "a": "c1:B",
+      "b": "c3:2",
+      "lock": true
+     },
+     {
+      "a": "c2:1",
+      "b": "c4:4",
+      "lock": true
+     },
+     {
+      "a": "c3:1",
+      "b": "c4:2",
+      "lock": true
+     },
+     {
+      "a": "c4:1",
+      "b": "c5:1",
+      "lock": true
+     }
+    ],
+    "rungs": [
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "S",
+         "n": "S1",
+         "nf": false
+        },
+        "p": {
+         "t": "K",
+         "n": "K1",
+         "nf": false
+        }
+       },
+       {
+        "c": {
+         "t": "S",
+         "n": "S0",
+         "nf": true
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "K",
+       "n": "K1"
+      }
+     },
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "K",
+         "n": "K1",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "Y1"
+      },
+      "lock": true
+     },
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "K",
+         "n": "K1",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "H",
+       "n": "H1"
+      },
+      "lock": true
+     }
+    ],
+    "nid": 6
+   },
+   "tests": [
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "A": 0
+     }
+    },
+    {
+     "a": "pulse",
+     "n": "S1",
+     "w": 5,
+     "exp": {
+      "A": 1
+     },
+     "hint": "S1 (à fermeture) doit alimenter la bobine du relais K1."
+    },
+    {
+     "a": "",
+     "w": 3,
+     "exp": {
+      "A": 1
+     },
+     "hint": "Après le relâchement de S1, K1 doit rester alimenté : placez un contact K1 en parallèle sur S1."
+    },
+    {
+     "a": "pulse",
+     "n": "S0",
+     "w": 5,
+     "exp": {
+      "A": 0
+     },
+     "hint": "S0 doit couper l’alimentation de K1 : contact à ouverture (NF) en série dans la ligne 1."
+    },
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "A": 0
+     }
+    }
+   ],
+   "questions": [
+    {
+     "q": "Quel est le rôle du contact K1 placé en parallèle sur S1 ?",
+     "ch": [
+      "Garder la bobine K1 alimentée après le relâchement de S1",
+      "Arrêter le vérin",
+      "Protéger S1 des surintensités",
+      "Allumer le voyant"
+     ],
+     "ok": 0,
+     "ex": "C’est l’auto-maintien : le relais s’alimente lui-même par son propre contact."
+    },
+    {
+     "q": "Pourquoi le bouton d’arrêt S0 est-il un contact à ouverture (NF) ?",
+     "ch": [
+      "Un fil coupé ou un appui provoque l’arrêt : c’est plus sûr",
+      "Il coûte moins cher",
+      "Un NF consomme moins",
+      "Pour que le voyant s’allume"
+     ],
+     "ok": 0,
+     "ex": "Un défaut de câblage sur S0 provoque l’arrêt plutôt qu’une marche incontrôlée (sécurité positive)."
+    }
+   ]
+  },
+  {
+   "id": "aller-retour",
+   "niveau": "Tle STI2D",
+   "titre": "Aller-retour automatique avec capteurs",
+   "consigne": "Le distributeur 5/2 est bistable (bobines Y1 et Y2). Les capteurs a0 (tige rentrée) et a1 (tige sortie) suivent le vérin A.\nCâblez le schéma électrique pour que :\n– tant que l’interrupteur I1 est fermé, le vérin fasse des allers-retours sans s’arrêter ;\n– à l’ouverture de I1, le vérin termine son cycle et s’arrête tige rentrée.",
+   "palette": [],
+   "solution": {
+    "comps": [
+     {
+      "id": "c1",
+      "type": "cyl2",
+      "x": 300,
+      "y": 60,
+      "p": {
+       "name": "A",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c2",
+      "type": "rd",
+      "x": 300,
+      "y": 180,
+      "p": {
+       "reg": 30,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c3",
+      "type": "rd",
+      "x": 420,
+      "y": 180,
+      "p": {
+       "reg": 30,
+       "inv": false
+      },
+      "lock": true
+     },
+     {
+      "id": "c4",
+      "type": "v",
+      "x": 228,
+      "y": 300,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "bob",
+        "n": "Y1"
+       },
+       "R": {
+        "t": "bob",
+        "n": "Y2"
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c5",
+      "type": "src",
+      "x": 310,
+      "y": 420,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     }
+    ],
+    "tubes": [
+     {
+      "a": "c1:A",
+      "b": "c2:2",
+      "lock": true
+     },
+     {
+      "a": "c1:B",
+      "b": "c3:2",
+      "lock": true
+     },
+     {
+      "a": "c2:1",
+      "b": "c4:4",
+      "lock": true
+     },
+     {
+      "a": "c3:1",
+      "b": "c4:2",
+      "lock": true
+     },
+     {
+      "a": "c4:1",
+      "b": "c5:1",
+      "lock": true
+     }
+    ],
+    "rungs": [
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "I",
+         "n": "I1",
+         "nf": false
+        },
+        "p": null
+       },
+       {
+        "c": {
+         "t": "cap",
+         "n": "a0",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "Y1"
+      }
+     },
+     {
+      "slots": [
+       {
+        "c": {
+         "t": "cap",
+         "n": "a1",
+         "nf": false
+        },
+        "p": null
+       }
+      ],
+      "out": {
+       "t": "Y",
+       "n": "Y2"
+      }
+     }
+    ],
+    "nid": 6
+   },
+   "tests": [
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "A": 0
+     },
+     "zero": [
+      "A"
+     ]
+    },
+    {
+     "a": "on",
+     "n": "I1",
+     "w": 12,
+     "cnt": {
+      "A": 2
+     },
+     "hint": "Y1 (sortie) doit être alimentée quand I1 est fermé ET que la tige est rentrée (a0) ; Y2 (rentrée) quand la tige est sortie (a1)."
+    },
+    {
+     "a": "off",
+     "n": "I1",
+     "w": 8,
+     "exp": {
+      "A": 0
+     },
+     "hint": "À l’ouverture de I1, Y1 ne doit plus être alimentée : I1 doit être en série avec a0."
+    },
+    {
+     "a": "",
+     "w": 4,
+     "exp": {
+      "A": 0
+     },
+     "zero": [
+      "A"
+     ],
+     "hint": "Le vérin ne doit plus repartir une fois I1 ouvert."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Que fait un distributeur bistable quand aucune bobine n’est alimentée ?",
+     "ch": [
+      "Il garde sa dernière position",
+      "Il revient au repos par ressort",
+      "Il ferme tous les orifices",
+      "Il met tout à l’échappement"
+     ],
+     "ok": 0,
+     "ex": "Il a deux positions stables : c’est une mémoire."
+    },
+    {
+     "q": "Pourquoi Y1 dépend-elle de a0 ?",
+     "ch": [
+      "Pour ne relancer la sortie que lorsque la tige est bien rentrée",
+      "Pour accélérer le vérin",
+      "Pour économiser l’énergie de la bobine",
+      "Ce n’est pas nécessaire"
+     ],
+     "ok": 0,
+     "ex": "Le capteur a0 confirme la fin de la rentrée avant de commander la sortie suivante."
+    }
+   ]
+  },
+  {
+   "id": "galets",
+   "niveau": "Sciences de l’ingénieur",
+   "titre": "Cycle tout pneumatique avec capteurs à galet",
+   "consigne": "Le vérin, le distributeur 5/2 à pilotage pneumatique, la source et les trois distributeurs 3/2 (marche, galet a0, galet a1) sont placés.\nTracez les conduites de pilotage pour qu’une impulsion sur le bouton de marche provoque un seul aller-retour : sortie de la tige jusqu’à a1, puis rentrée.\nAide : la marche n’est autorisée que tige rentrée (a0) ; a1 commande le retour (pilotage 12).",
+   "palette": [],
+   "solution": {
+    "comps": [
+     {
+      "id": "c1",
+      "type": "cyl2",
+      "x": 420,
+      "y": 40,
+      "p": {
+       "name": "A",
+       "t": 1
+      },
+      "lock": true
+     },
+     {
+      "id": "c2",
+      "type": "v",
+      "x": 348,
+      "y": 200,
+      "p": {
+       "w": "5/2",
+       "L": {
+        "t": "pil",
+        "n": ""
+       },
+       "R": {
+        "t": "pil",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c3",
+      "type": "v",
+      "x": 40,
+      "y": 330,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "galet",
+        "n": "a0"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c4",
+      "type": "v",
+      "x": 40,
+      "y": 460,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "bp",
+        "n": ""
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c5",
+      "type": "v",
+      "x": 600,
+      "y": 330,
+      "p": {
+       "w": "3/2",
+       "L": {
+        "t": "galet",
+        "n": "a1"
+       },
+       "R": {
+        "t": "ressort",
+        "n": ""
+       }
+      },
+      "lock": true
+     },
+     {
+      "id": "c6",
+      "type": "src",
+      "x": 430,
+      "y": 560,
+      "p": {
+       "bar": 6
+      },
+      "lock": true
+     }
+    ],
+    "tubes": [
+     {
+      "a": "c1:A",
+      "b": "c2:4",
+      "lock": true
+     },
+     {
+      "a": "c1:B",
+      "b": "c2:2",
+      "lock": true
+     },
+     {
+      "a": "c6:1",
+      "b": "c2:1",
+      "lock": true
+     },
+     {
+      "a": "c6:1",
+      "b": "c4:1"
+     },
+     {
+      "a": "c6:1",
+      "b": "c5:1"
+     },
+     {
+      "a": "c4:2",
+      "b": "c3:1"
+     },
+     {
+      "a": "c3:2",
+      "b": "c2:pL"
+     },
+     {
+      "a": "c5:2",
+      "b": "c2:pR"
+     }
+    ],
+    "rungs": [],
+    "nid": 7
+   },
+   "tests": [
+    {
+     "a": "",
+     "w": 2,
+     "exp": {
+      "A": 0
+     },
+     "zero": [
+      "A"
+     ],
+     "hint": "Sans action, le vérin ne doit pas bouger."
+    },
+    {
+     "a": "pulse",
+     "n": "v:c4:L",
+     "w": 5,
+     "cnt": {
+      "A": 1
+     },
+     "exp": {
+      "A": 0
+     },
+     "hint": "Marche → orifice 1 du galet a0 ; sortie 2 du galet a0 → pilotage 14. Galet a1 : orifice 1 à la source, sortie 2 → pilotage 12. Chaque distributeur 3/2 doit recevoir l’air sur son orifice 1."
+    },
+    {
+     "a": "",
+     "w": 3,
+     "exp": {
+      "A": 0
+     },
+     "zero": [
+      "A"
+     ],
+     "hint": "Un seul cycle par impulsion : le vérin doit rester rentré ensuite."
+    }
+   ],
+   "questions": [
+    {
+     "q": "À quoi sert le galet a0 placé en série avec le bouton de marche ?",
+     "ch": [
+      "Autoriser le départ seulement tige rentrée",
+      "Arrêter le vérin en fin de sortie",
+      "Régler la vitesse",
+      "Alimenter le vérin"
+     ],
+     "ok": 0,
+     "ex": "C’est une condition « ET » : marche ET a0."
+    },
+    {
+     "q": "Que se passe-t-il si on maintient le bouton de marche appuyé ?",
+     "ch": [
+      "Le vérin enchaîne les allers-retours tant que le bouton reste appuyé",
+      "Le vérin reste sorti",
+      "Le vérin ne bouge pas",
+      "Le vérin fait un seul cycle"
+     ],
+     "ok": 0,
+     "ex": "À chaque retour en a0, la condition « marche ET a0 » redevient vraie : un nouveau cycle démarre."
+    }
+   ]
+  }
+ ]
+}
